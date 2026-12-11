@@ -218,14 +218,6 @@ a{color:inherit}
 .m-btn:disabled,.m-btn.is-off{pointer-events:none}
 
 /* the Guests field (a field like the others: label over the value, - and + inside it at the right) */
-.gf{display:flex;align-items:center;height:var(--s-12);border-radius:var(--r-m);background:var(--c-inset)}
-.gf-v{flex:1;min-width:0;display:flex;flex-direction:column;padding-left:var(--room-field-x)}
-.gf-v > span{font:var(--t-label);color:var(--c-ink-2)}
-.gf-v b{display:flex;font:var(--t-strong);color:var(--c-ink);font-variant-numeric:tabular-nums;white-space:nowrap}
-.gf button{width:var(--s-12);height:100%;flex:none;display:grid;place-items:center;color:var(--c-ink-2);border-radius:var(--r-m);transition:background-color var(--m-hov-time) var(--e-hover)}
-.gf button:hover:not(:disabled){background:var(--c-hover)}
-.gf button:disabled{color:var(--c-faint)}
-.gf svg{width:var(--i-m);height:var(--i-m)}
 .gf-help{margin-top:var(--room-tight)}
 .gf-help a{color:var(--c-accent-ink);text-decoration:underline;text-decoration-color:var(--c-a200);text-underline-offset:3px}
 
@@ -294,9 +286,6 @@ textarea.m-input{resize:none;display:block;padding:var(--room-field-y) var(--roo
 .big b{font-weight:600;color:var(--c-ink)}
 
 /* step 1 and 2 of the booking (design-spec guests-step-v2): the calendar fills the panel, the times keep their height, a message sits centred */
-.d1{display:flex;flex-direction:column}
-.d1 .gf-c{margin-bottom:var(--room-section)}
-.msg{display:flex}
 .foot-line{font:var(--t-small);color:var(--c-mute);text-align:center}
 .foot-line .dot{margin:0 var(--s-2);color:var(--c-faint)}
 
@@ -334,10 +323,6 @@ textarea.m-input{resize:none;display:block;padding:var(--room-field-y) var(--roo
 .mb[data-mode=wide] .content{margin-top:var(--room-section);flex:1;min-height:0;margin-bottom:var(--room-section)}
 .acts{display:flex;align-items:center;gap:var(--room-tight)}
 .acts .grow{flex:1}
-.mb[data-mode=wide] .d1{height:100%}
-.mb[data-mode=wide] .d1 .calcol{flex:1;display:flex;flex-direction:column;min-height:0}
-.mb[data-mode=wide] .d1 .cal{flex:1;grid-template-rows:20px;grid-auto-rows:1fr;align-items:center}
-.mb[data-mode=wide] .timecol,.mb[data-mode=wide] .msg{height:100%}
 .done-c{display:flex;flex-direction:column;align-items:flex-start}
 .done-c .q{margin-top:var(--room-between)}
 .done-c > .ref-box{margin-top:var(--room-section);align-self:stretch}
@@ -374,7 +359,6 @@ textarea.m-input{resize:none;display:block;padding:var(--room-field-y) var(--roo
 .mb[data-mode=phone] .stage,.mb[data-mode=mid] .stage{margin-top:var(--room-section)}
 .mb[data-mode=phone] .content,.mb[data-mode=mid] .content{margin-top:var(--room-between)}
 .mb[data-mode=phone] .times{grid-template-columns:repeat(3,minmax(0,1fr))}
-.mb[data-mode=phone] .msg,.mb[data-mode=mid] .msg{padding:var(--s-8) 0}
 .mb[data-mode=phone] .form{gap:var(--room-between) var(--s-3)}
 .mb[data-mode=phone] .m-input{height:var(--h-ctl);font-size:var(--fs-field)}
 .mb[data-mode=phone] textarea.m-input{height:88px}
@@ -431,8 +415,6 @@ textarea.m-input{resize:none;display:block;padding:var(--room-field-y) var(--roo
 @keyframes slide-out{to{opacity:0}}
 @keyframes pop-in{from{opacity:0;transform:scale(var(--m-pop))}to{opacity:1;transform:none}}
 @keyframes settle{from{transform:scale(var(--m-pop))}to{transform:none}}
-@keyframes roll-in{from{opacity:0;transform:translate3d(0,calc(var(--dy) * var(--s-2)),0)}to{opacity:1;transform:none}}
-@keyframes roll-out{to{opacity:0;transform:translate3d(0,calc(var(--dy) * var(--s-2) * -1),0)}}
 @keyframes m-spin{to{transform:rotate(360deg)}}
 @keyframes m-pulse{from{opacity:.35}to{opacity:1}}
 
@@ -455,10 +437,9 @@ textarea.m-input{resize:none;display:block;padding:var(--room-field-y) var(--roo
 /* ---------- 3. micro-interactions ---------- */
 .m-btn{transition:background-color var(--m-hov-time) var(--e-hover),color var(--m-fast) var(--e-out),opacity var(--m-base) var(--e-out),transform var(--m-fast) var(--e-out)}
 .m-ibtn,.lang{transition:background-color var(--m-hov-time) var(--e-hover),transform var(--m-fast) var(--e-out)}
-.gf button{transition:background-color var(--m-hov-time) var(--e-hover),color var(--m-base) var(--e-out),transform var(--m-fast) var(--e-out)}
 .cal button{transition:background-color var(--m-hov-time) var(--e-hover),color var(--m-base) var(--e-out),transform var(--m-fast) var(--e-out)}
 .times button{position:relative;transition:background-color var(--m-hov-time) var(--e-hover),color var(--m-base) var(--e-out),transform var(--m-fast) var(--e-out)}
-.m-btn:active:not(:disabled):not(.is-loading),.m-ibtn:active:not(:disabled),.gf button:active:not(:disabled),.cal button:active:not(:disabled),.times button:active,.lang:active{transform:scale(var(--m-press))}
+.m-btn:active:not(:disabled):not(.is-loading),.m-ibtn:active:not(:disabled),.cal button:active:not(:disabled),.times button:active,.lang:active{transform:scale(var(--m-press))}
 /* a chosen time: the ring fades in on its own layer (opacity) instead of a box-shadow snapping on */
 .times button::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:var(--d-ring-on);opacity:0;pointer-events:none;transition:opacity var(--m-base) var(--e-out)}
 .times button.on,.times button.on:hover{box-shadow:none}
@@ -466,13 +447,6 @@ textarea.m-input{resize:none;display:block;padding:var(--room-field-y) var(--roo
 /* the day or time just chosen settles into place (JS adds .settle once) */
 .cal button.settle,.times button.settle{animation:settle var(--m-base) var(--e-out) backwards}
 /* the guest number rolls: the new one rises in, the old one leaves the other way */
-.gf-v b{align-items:center}
-.gf .gn-n{display:inline-grid;justify-items:end;overflow:clip}
-.gf .rn{grid-area:1/1;white-space:nowrap}
-.rn-in{animation:roll-in var(--m-base) var(--e-out) backwards}
-.rn-out{animation:roll-out var(--m-fast) var(--e-in) both}
-.dy-u{--dy:1}
-.dy-d{--dy:-1}
 
 /* ---------- 2. the summary values rise in as they are chosen (JS restarts .val-in on the changed value only) ---------- */
 
@@ -498,8 +472,8 @@ textarea.m-input{resize:none;display:block;padding:var(--room-field-y) var(--roo
 
 /* ---------- reduced motion: no travel, no scale, no stagger; the spinner becomes a slow pulse ---------- */
 @media (prefers-reduced-motion:reduce){
-  .in-s,.in-u,.fade-once,.val-in,.note-in,.arrive .done-c > *,.arrive .done-c > .tick,.cal button.settle,.times button.settle,.rn-in{animation-name:fin}
-  .ghost.out-s,.ghost.out-f,.rn-out{animation-name:fout}
+  .in-s,.in-u,.fade-once,.val-in,.note-in,.arrive .done-c > *,.arrive .done-c > .tick,.cal button.settle,.times button.settle{animation-name:fin}
+  .ghost.out-s,.ghost.out-f{animation-name:fout}
   .m-btn.is-loading::after{animation:m-pulse var(--m-spin) var(--e-move) infinite alternate}
   .m-btn.is-done::after{animation:fout var(--m-fast) var(--e-in) both}
 }
@@ -529,3 +503,64 @@ textarea.m-input{resize:none;display:block;padding:var(--room-field-y) var(--roo
 .end-c .m-btn{text-decoration:none;display:inline-flex;align-items:center;height:var(--h-ctl-l)}
 
 .end-c .m-btn svg{width:var(--i-m);height:var(--i-m)}
+
+/* ================= One page (design-directions/own-bookings/one-page/design-spec.md, 2026-12-11): Guests + Date fields that open a picker, the times below. Tokens only. ================= */
+.mb{position:relative}
+/* the step: two fields side by side, one help line, the times fill the rest */
+.op{display:flex;flex-direction:column}
+.mb[data-mode=wide] .op{height:100%}
+.op-f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--room-between)}
+.mb[data-mode=phone] .op-f{gap:var(--room-tight)}
+/* a field that opens a picker: label over value, a chevron in the 48 square on the right */
+.of{display:flex;align-items:center;height:var(--s-12);border-radius:var(--r-m);background:var(--c-inset);text-align:left;min-width:0;transition:background-color var(--m-hov-time) var(--e-hover),box-shadow var(--m-base) var(--e-out),transform var(--m-fast) var(--e-out)}
+.of:hover{background:var(--c-field-hover)}
+.of:focus-visible{border-radius:var(--r-m)}
+.of:active{transform:scale(var(--m-press))}
+.of.open,.of.open:hover{background:var(--c-card);box-shadow:var(--d-ring-on)}
+.of-v{flex:1;min-width:0;display:flex;flex-direction:column;padding-left:var(--room-field-x)}
+.of-v > span{font:var(--t-label);color:var(--c-ink-2)}
+.of-v b{font:var(--t-strong);color:var(--c-ink);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.of i{width:var(--s-12);height:100%;flex:none;display:grid;place-items:center;color:var(--c-ink-2)}
+.of i svg{width:var(--i-m);height:var(--i-m)}
+/* the times: the live grid under the fields */
+.op-t{margin-top:var(--room-section);min-height:0}
+.mb[data-mode=wide] .op-t{flex:1;display:flex;flex-direction:column}
+.mb[data-mode=wide] .op-t .timecol{height:auto;flex:1;min-height:0;display:flex;flex-direction:column}
+.mb[data-mode=wide] .times.tx{flex:1;min-height:0;overflow:auto;align-content:start}
+.mb[data-mode=wide] .times.t5,.mb[data-mode=mid] .times.t5{grid-template-columns:repeat(5,minmax(0,1fr))}
+/* message a / c in the times' place: small and calm, no icon tile, centred in what is left; it fades in as it appears */
+.op-m{display:flex;flex-direction:column;align-items:center;text-align:center;margin:auto;max-width:calc(6 * var(--s-12));animation:fin var(--m-base) var(--e-out) backwards}
+.mb[data-mode=phone] .op-m,.mb[data-mode=mid] .op-m{padding:var(--s-8) 0}
+.op-m b{font:var(--t-head);letter-spacing:var(--tr-head);color:var(--c-ink);text-wrap:balance}
+.op-m p{font:var(--t-body);color:var(--c-mute);margin-top:var(--room-tight);text-wrap:balance}
+.op-m .m-btn{margin-top:var(--room-between);text-decoration:none;display:inline-flex;align-items:center}
+.mb[data-mode=wide] .acts:empty{min-height:var(--h-ctl-l)}
+/* the pop-over (laptop, mid): a drop-down under its field, in the page's top layer so the card's rounded edge never clips it */
+.opp{position:absolute;z-index:3;background:var(--c-card);border-radius:var(--r-l);box-shadow:var(--d-1);padding:var(--s-4);animation:fin var(--m-calm) var(--e-out) backwards}
+/* the number grid (guests): the calendar's cell, chosen = the calendar's chosen day */
+.opn{display:grid;gap:var(--s-1)}
+.opp .opn{grid-template-columns:repeat(var(--cols),var(--h-ctl-l));grid-auto-rows:var(--h-ctl-l)}
+.opn button,.opp .cal button,.ops .cal button{border-radius:var(--r-m);display:grid;place-items:center;font:var(--t-body);font-weight:600;color:var(--c-ink);font-variant-numeric:tabular-nums}
+.opn button{transition:background-color var(--m-hov-time) var(--e-hover),color var(--m-base) var(--e-out),transform var(--m-fast) var(--e-out)}
+.opn button:hover{background:var(--c-hover)}
+.opn button:active{transform:scale(var(--m-press))}
+.opn button.on,.opn button.on:hover{background:var(--c-chosen);color:var(--c-chosen-ink)}
+/* the compact calendar (live .cal-h + .cal) */
+.opp .cal{grid-template-columns:repeat(7,var(--h-ctl-l));gap:var(--s-1)}
+.opp .cal button{width:var(--h-ctl-l);height:var(--h-ctl-l)}
+.opp .cal button:disabled,.ops .cal button:disabled{font-weight:450;color:var(--c-faint)}
+.op-foot{margin-top:var(--room-tight);font:var(--t-small);color:var(--c-mute);text-wrap:balance}
+.opp.r .op-foot{max-width:calc(7 * var(--h-ctl-l) + 6 * var(--s-1))}
+.op-foot a{color:var(--c-accent-ink);text-decoration:underline;text-decoration-color:var(--c-a200);text-underline-offset:3px}
+.opp .noday,.ops .noday{margin-top:var(--room-tight)}
+/* the sheet (phone): the pop-up look from the bottom edge, the page dimmed behind */
+.op-dim{position:fixed;inset:0;background:var(--c-dim);z-index:5;animation:fin var(--m-calm) var(--e-out) backwards}
+.ops{position:fixed;left:0;right:0;bottom:0;z-index:6;max-height:100%;overflow:auto;background:var(--c-card);border-radius:var(--r-2xl) var(--r-2xl) 0 0;box-shadow:var(--d-2);padding:var(--s-4) var(--s-4) calc(var(--s-6) + env(safe-area-inset-bottom));animation:rise var(--m-calm) var(--e-out) backwards}
+.ops-h{display:flex;align-items:center;justify-content:space-between;height:var(--h-ctl);margin-bottom:var(--room-between)}
+.ops-h b{font:var(--t-title-s);letter-spacing:var(--tr-title-s);color:var(--c-ink)}
+.ops .opn{grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-auto-rows:var(--s-12)}
+.ops .cal{gap:var(--s-1) 0}
+.ops .cal button{width:var(--s-12);height:var(--s-12)}
+/* closing: a short fade (the picker is already inert) */
+.pop-out{animation:fout var(--m-fast) var(--e-in) both;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.ops{animation-name:fin}}

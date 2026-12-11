@@ -25,14 +25,14 @@ const LS_FILL = 'mise-book-fill'; /* the change-or-cancel page hands name, phone
 const T = {
   nb: {
     htmlLang: 'nb', other: 'English', yours: 'Din reservasjon', g: 'Gjester', d: 'Dato', t: 'Tid',
-    kids: 'Barn teller også som gjester.', fewer: 'Færre gjester', more: 'Flere gjester',
+    kids: 'Barn teller også som gjester.', close: 'Lukk',
     gN: n => n + (n === 1 ? '\u00A0gjest' : '\u00A0gjester'),
     bigQ: n => `Flere enn\u00A0${n}?`, bigCall: p => `Ring ${p}`, bigMail: 'Send oss en e-post',
     back: 'Tilbake',
     qC: 'Hva vil du reservere?', subC: 'Et bord når det passer deg, eller et av arrangementene våre.', nextC: 'Neste', tbl: 'Bord', fullC: 'Fullt', everyDay: 'Alle dager', range: (a, b) => `${a}–${b}\u00A0gjester`,
     bookEv: n => `Reserver ${n}`, endedPast: n => `${n} er over for i år.`, endedOff: n => `${n} er ikke åpent for reservasjon nå.`, endedSub: n => `Du kan fortsatt reservere bord eller se andre arrangementer hos ${n}.`, endedBtn: n => `Reserver hos ${n}`, atTime: 'kl.',
-    qW: 'Når vil dere komme?', subW: 'Grå dager har ingen ledige bord for så mange gjester.', wd: ['ma', 'ti', 'on', 'to', 'fr', 'lø', 'sø'],
-    nextW: 'Neste: velg tid', qT: 'Velg tid', subT: (d, g) => `${d} · ${g}`, nextT: 'Neste: dine opplysninger',
+    qW: 'Når vil dere komme?', subW: 'Grå dager har ingen ledige bord for så mange gjester.', subW2: 'Velg antall gjester og dato, og så en ledig tid.', wd: ['ma', 'ti', 'on', 'to', 'fr', 'lø', 'sø'],
+    nextT: 'Neste: dine opplysninger',
     noDays: m => `Ingen ledige dager i ${m}.`, see: m => `Se ${m}`,
     aQ: 'Ingen ledige bord denne dagen', aSub: 'Alt er reservert for så mange gjester.', aBtn: d => `Se tider ${d}`, aOther: 'Velg en annen dag',
     cQ: n => `${n} er fullbooket`, cSub: 'Det er ingen plasser igjen denne kvelden.', cBtn: d => `Se ${d}`, cBook: n => `Reserver bord hos ${n}`,
@@ -61,14 +61,14 @@ const T = {
   },
   en: {
     htmlLang: 'en', other: 'Norsk', yours: 'Your booking', g: 'Guests', d: 'Date', t: 'Time',
-    kids: 'Children count as guests too.', fewer: 'Fewer guests', more: 'More guests',
+    kids: 'Children count as guests too.', close: 'Close',
     gN: n => n + (n === 1 ? '\u00A0guest' : '\u00A0guests'),
     bigQ: n => `More than\u00A0${n}?`, bigCall: p => `Call ${p}`, bigMail: 'Email us',
     back: 'Back',
     qC: 'What would you like to book?', subC: 'A table when it suits you, or one of our events.', nextC: 'Next', tbl: 'Table', fullC: 'Full', everyDay: 'Every day', range: (a, b) => `${a}–${b}\u00A0guests`,
     bookEv: n => `Book ${n}`, endedPast: n => `${n} is over for this year.`, endedOff: n => `${n} isn't open for booking right now.`, endedSub: n => `You can still book a table or see other events at ${n}.`, endedBtn: n => `Book at ${n}`, atTime: 'at',
-    qW: 'When would you like to come?', subW: 'Grey days have no free table for that many guests.', wd: ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'],
-    nextW: 'Next: choose a time', qT: 'Choose a time', subT: (d, g) => `${d} · ${g}`, nextT: 'Next: your details',
+    qW: 'When would you like to come?', subW: 'Grey days have no free table for that many guests.', subW2: 'Choose the guests and a date, then a free time.', wd: ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'],
+    nextT: 'Next: your details',
     noDays: m => `No free days in ${m}.`, see: m => `See ${m}`,
     aQ: 'No free tables this day', aSub: 'Everything is booked for that many guests.', aBtn: d => `See times on ${d}`, aOther: 'Choose another day',
     cQ: n => `${n} is fully booked`, cSub: 'There are no places left this evening.', cBtn: d => `See ${d}`, cBook: n => `Book a table at ${n}`,
@@ -156,22 +156,6 @@ function retire(el, cls) {
 /* a chosen day or time settles once (the colour change itself is the CSS transition) */
 function settle(b) { /* (2026-12-11, motion rules) a picked day or time only changes colour, like a picked card: no pop */ }
 
-/* the guest number rolls: dir +1 = up (plus), -1 = down (minus). The old number leaves while the new one comes in, in the same grid cell, so the width never changes. */
-const gWord = n => '\u00A0' + t().gN(n).split('\u00A0').slice(1).join('\u00A0'); // (only the number rolls; the word stays still)
-function rollNum(n, dir) {
-  const w = $('#gnum .gn-w'); if (w) w.textContent = gWord(n);
-  const b = $('#gnum .gn-n'); if (!b) return; const text = String(n);
-  if (reduced) { b.innerHTML = `<span class="rn">${text}</span>`; return; }
-  const cur = [...b.querySelectorAll('.rn')], old = cur[cur.length - 1];
-  cur.slice(0, -1).forEach(e => e.remove());
-  const dy = dir > 0 ? 'dy-u' : 'dy-d';
-  const nu = document.createElement('span'); nu.className = `rn rn-in ${dy}`; nu.textContent = text; b.appendChild(nu);
-  if (old) {
-    old.className = `rn rn-out ${dy}`; old.setAttribute('aria-hidden', 'true');
-    const rm = () => old.remove(); old.addEventListener('animationend', rm, { once: true }); setTimeout(rm, tok('--m-base') + 60);
-  }
-}
-
 /* the Book button after a successful answer: spinner fades, a tick draws. Resolves when the tick is on screen. */
 async function bookTick(btn) {
   if (!btn || reduced) return;
@@ -186,8 +170,8 @@ const I = {
   cal: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>',
   globe: '<svg class="m-i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>',
   phone: '<svg class="m-i" viewBox="0 0 24 24"><path d="M5 4h3.5l1.6 4.2-2.2 1.4a11 11 0 0 0 6.5 6.5l1.4-2.2L20 15.5V19a1.5 1.5 0 0 1-1.6 1.5C10.6 20 4 13.4 3.5 5.6A1.5 1.5 0 0 1 5 4z"/></svg>',
-  minus: '<svg class="m-i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg>',
-  plus: '<svg class="m-i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+  down: '<svg class="m-i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>',
+  x: '<svg class="m-i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   left: '<svg class="m-i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>',
   right: '<svg class="m-i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>',
   check: '<svg class="m-i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
@@ -224,7 +208,7 @@ const S = {
   lang: opts.lang === 'en' ? 'en' : 'nb', slug: slug || '', place: null, cards: [], open: true, phone: '', email: '', photo: '', photoBad: false, first: null, mail: false,
   card: 1, ev: null, evSlug: String(opts.event || '').toLowerCase(), choice: false, logo: '', pnote: '', ended: null,
   state: 'loading', // loading | page | nope | fail | ended
-  step: 'when', guests: 2, min: 1, max: 8,
+  step: 'when', guests: 2, min: 1, max: 8, pop: '', /* pop: the open picker, '' | 'g' | 'd' */
   month: '', date: '', time: '', days: null, times: null, waitMonth: false, waitDay: false,
   form: { first: '', last: '', code: '+47', phone: '', email: '', note: '' }, errs: {}, note: '', busy: false, ref: '',
   monthCache: new Map(), dayCache: new Map(), seqM: 0, seqD: 0,
@@ -277,20 +261,20 @@ const choiceBody = () => `<div class="cho" role="radiogroup" aria-label="${esc(t
   return `<button type="button" class="cho-r" role="radio" aria-checked="${S.card === c.id}" data-act="pick" data-c="${c.id}"${c.full ? ' disabled aria-disabled="true"' : ''}>${img ? `<img class="cho-th" src="${esc(img)}" alt="">` : `<span class="cho-th none"></span>`}<span class="cho-t"><b>${esc(c.id === 1 ? t().tbl : c.name)}</b>${c.full ? `<small>${esc(t().fullC)}</small>` : `<small>${esc(sub)}</small><small>${esc(t().range(c.min, c.max))}</small>`}</span><i class="cho-dot" aria-hidden="true"></i></button>`; }).join('')}</div>`;
 function endedBody() {
   const e = S.ended || {};
-  return `<div class="end-c"><span class="end-ic">${I.ticket}</span><div class="end-q">${esc(e.why === 'off' ? t().endedOff(e.name || '') : t().endedPast(e.name || ''))}</div><div class="end-sub">${esc(t().endedSub(name()))}</div><a class="m-btn main" href="/${encodeURIComponent(S.slug)}?lang=${S.lang}">${esc(t().endedBtn(name()))}</a></div>`;
+  return `<div class="end-c"><span class="end-ic">${I.ticket}</span><div class="end-q">${esc(e.why === 'off' ? t().endedOff(e.name || '') : t().endedPast(e.name || ''))}</div><div class="end-sub">${esc(t().endedSub(name()))}</div><a class="m-btn main" href="/mise-book-test/${encodeURIComponent(S.slug)}?lang=${S.lang}">${esc(t().endedBtn(name()))}</a></div>`;
 }
 const photoHTML = () => hasPhoto() ? `<img class="photo" src="${esc(S.photo)}" alt="" decoding="async">` : '';
 const telHTML = () => S.phone ? `<a class="tel" href="${esc(telHref(S.phone))}">${I.phone}${esc(S.phone)}</a>` : '';
 const langBtn = cls => embed ? '' : `<button class="lang ${cls || ''}" data-act="lang" type="button">${I.globe}${t().other}</button>`;
 const footHTML = () => `<footer class="foot-line">${t().by}<span class="dot">·</span><a href="${PRIVACY_URL}?lang=${S.lang}" target="_blank" rel="noopener">${t().priv}</a></footer>`;
 
-const orderI = { when: 0, time: 1, details: 2, done: 3 };
+const orderI = { when: 0, details: 1, done: 2 };
 function summaryVals() {
   if (S.manage && S.m) { const m = S.m; return [[t().g, t().gN(m.guests), false, ''], [t().d, MODE === 'wide' ? dateLong(m.date) : dateShort(m.date), false, ''], [t().t, m.time, false, '']]; }
   const at = orderI[S.step];
-  const g = t().gN(S.guests), d = at >= 0 && S.date ? (MODE === 'wide' ? dateLong(S.date) : dateShort(S.date)) : '', tm = at >= 1 && S.date && S.time ? S.time : '';
-  const can = [at >= 1 && at < 3, at >= 1 && at < 3 && !!d, at >= 2 && at < 3 && !!tm];
-  const to = ['when', 'when', 'time'];
+  const g = t().gN(S.guests), d = at >= 0 && S.date ? (MODE === 'wide' ? dateLong(S.date) : dateShort(S.date)) : '', tm = at >= 0 && S.date && S.time ? S.time : '';
+  const can = [at === 1, at === 1 && !!d, at === 1 && !!tm];
+  const to = ['when', 'when', 'when'];
   return [[t().g, g, can[0], to[0]], [t().d, d, can[1], to[1]], [t().t, tm, can[2], to[2]]];
 }
 const valHTML = v => v[1] ? (v[2] ? `<button class="sv" type="button" data-act="goto" data-to="${v[3]}">${esc(v[1])}</button>` : esc(v[1])) : '–';
@@ -311,8 +295,17 @@ function helpHTML() {
   if (S.guests >= n && S.email) return `${t().bigQ(n)} <a class="nb" href="mailto:${esc(S.email)}?subject=${encodeURIComponent(t().mailSubject)}">${t().bigMail}</a>`;
   return t().kids;
 }
-function guestsField() {
-  return `<div class="gf-c"><div class="gf" role="group" aria-label="${t().g}"><div class="gf-v"><span>${t().g}</span><b id="gnum" aria-live="polite"><span class="gn-n"><span class="rn">${S.guests}</span></span><span class="gn-w">${gWord(S.guests)}</span></b></div><button type="button" data-act="minus" aria-label="${t().fewer}" ${S.guests <= S.min ? 'disabled' : ''}>${I.minus}</button><button type="button" data-act="plus" aria-label="${t().more}" ${S.guests >= S.max ? 'disabled' : ''}>${I.plus}</button></div><div class="m-help gf-help" id="ghelp">${helpHTML()}</div></div>`;
+/* step 1 (design-spec one-page): two fields (Guests, Date) that open a picker, the help line under them, the free times below */
+const dateVal = () => (S.date ? (MODE === 'phone' ? dateShort(S.date) : dateLong(S.date)) : '–');
+function fieldBtn(k, label, value) {
+  const open = S.pop === k;
+  return `<button type="button" class="of${open ? ' open' : ''}" data-act="pop-${k}" data-pf="${k}" aria-haspopup="dialog" aria-expanded="${open}"><span class="of-v"><span>${label}</span><b>${value}</b></span><i aria-hidden="true">${I.down}</i></button>`;
+}
+const gCols = () => (MODE === 'phone' ? 5 : Math.min(10, S.max - S.min + 1));
+function numsHTML() {
+  let h = '';
+  for (let n = S.min; n <= S.max; n++) h += `<button type="button" data-act="gpick" data-n="${n}" class="${n === S.guests ? 'on' : ''}" ${n === S.guests ? 'aria-pressed="true"' : ''}>${n}</button>`;
+  return `<div class="opn" role="group" aria-label="${t().g}" style="--cols:${gCols()}">${h}</div><div class="op-foot" id="pfoot">${helpHTML()}</div>`;
 }
 function calHTML() {
   const [y, m] = S.month.split('-').map(Number), n = new Date(Date.UTC(y, m, 0)).getUTCDate();
@@ -328,25 +321,22 @@ function calHTML() {
   const none = S.days && !S.days.length && !S.waitMonth;
   const nextM = addMonth(S.month, 1);
   const msg = none ? `<div class="noday">${t().noDays(monthName(S.month))}${S.month < maxM ? ` <button type="button" data-act="next">${t().see(monthName(nextM))}</button>` : ''}</div>` : '';
-  return head + `<div class="cal">${h}</div>` + msg;
+  return head + `<div class="cal">${h}</div>` + (none ? msg : `<div class="op-foot">${t().subW}</div>`);
 }
 /* the time step: a grid of times, or one quiet message when there is nothing to pick (a: no free times that day, c: the event is full) */
 const isMsg = () => !!(S.date && S.times && !S.times.length && !S.waitDay);
 const nextFree = () => (S.days || []).find(d => d > S.date) || '';
 function msgHTML() {
-  const nx = nextFree(), blk = (ic, q, sub, btn) => `<div class="msg"><div class="end-c"><span class="end-ic">${ic}</span><div class="end-q">${q}</div><div class="end-sub">${sub}</div>${btn}</div></div>`;
-  if (S.ev) return blk(I.ticket, esc(t().cQ(S.ev.name)), t().cSub, nx ? `<button type="button" class="m-btn main" data-act="msg-day">${esc(t().cBtn(dateLong(nx)))}</button>` : `<a class="m-btn main" href="/${encodeURIComponent(S.slug)}?lang=${S.lang}">${esc(t().cBook(name()))}</a>`);
-  return blk(I.cal, t().aQ, t().aSub, `<button type="button" class="m-btn main" data-act="${nx ? 'msg-day' : 'msg-back'}">${esc(nx ? t().aBtn(dateLong(nx)) : t().aOther)}</button>`);
+  const nx = nextFree(), L = MODE === 'wide' ? ' m-btn--l' : '', blk = (q, sub, btn) => `<div class="op-m"><b>${q}</b><p>${sub}</p>${btn}</div>`;
+  if (S.ev) return blk(esc(t().cQ(S.ev.name)), t().cSub, nx ? `<button type="button" class="m-btn main${L}" data-act="msg-day">${esc(t().cBtn(dateLong(nx)))}</button>` : `<a class="m-btn main${L}" href="/mise-book-test/${encodeURIComponent(S.slug)}?lang=${S.lang}">${esc(t().cBook(name()))}</a>`);
+  return blk(t().aQ, t().aSub, `<button type="button" class="m-btn main${L}" data-act="${nx ? 'msg-day' : 'msg-date'}">${esc(nx ? t().aBtn(dateLong(nx)) : t().aOther)}</button>`);
 }
 function timesHTML() {
-  if (S.times && S.times.length) return `<div class="times">${S.times.map(x => `<button type="button" data-act="time" data-t="${x}" class="${x === S.time ? 'on' : ''}" ${x === S.time ? 'aria-pressed="true"' : ''}>${x}</button>`).join('')}</div>`;
+  if (S.times && S.times.length) return `<div class="times${S.times.length > 30 ? ' tx' : S.times.length > 24 ? ' t5' : ''}">${S.times.map(x => `<button type="button" data-act="time" data-t="${x}" class="${x === S.time ? 'on' : ''}" ${x === S.time ? 'aria-pressed="true"' : ''}>${x}</button>`).join('')}</div>`;
   return isMsg() ? msgHTML() : '<div class="times"></div>';
 }
 function whenBody() {
-  return `<div class="d1">${guestsField()}<div id="calcol" class="calcol${S.waitMonth ? ' wait' : ''}">${calHTML()}</div></div>`;
-}
-function timeBody() {
-  return `<div id="timecol" class="timecol${S.waitDay ? ' wait' : ''}">${timesHTML()}</div>`;
+  return `<div class="op"><div class="op-f">${fieldBtn('g', t().g, t().gN(S.guests))}${fieldBtn('d', t().d, dateVal())}</div><div class="m-help gf-help" id="ghelp"${S.pop === 'g' ? ' style="visibility:hidden"' : ''}>${helpHTML()}</div><div class="op-t"><div id="timecol" class="timecol${S.waitDay ? ' wait' : ''}">${timesHTML()}</div></div></div>`;
 }
 const err = k => S.errs[k] ? `<span class="m-help m-help--bad herr">${S.errs[k]}</span>` : '';
 function detailsBody() {
@@ -373,8 +363,7 @@ function closedBody() {
 
 const STEPS = () => ({
   choice: { q: t().qC, sub: t().subC, body: choiceBody(), main: t().nextC, back: false },
-  when: { q: t().qW, sub: S.ev ? `${esc(S.ev.name)}: ${esc(evWhen())}` : t().subW, body: whenBody(), main: t().nextW, back: S.choice },
-  time: { q: t().qT, sub: S.date ? t().subT(dateLong(S.date).replace(/^./, c => c.toUpperCase()), t().gN(S.guests)) : '', body: timeBody(), main: t().nextT, back: true },
+  when: { q: t().qW, sub: S.ev ? `${esc(S.ev.name)}: ${esc(evWhen())}` : t().subW2, body: whenBody(), main: t().nextT, back: S.choice },
   details: { q: t().qD, sub: t().subD(esc(name())), body: detailsBody(), main: S.ev ? t().bookEv(S.ev.name) : t().book, back: true },
   done: { done: true, body: doneBody(), main: t().again, back: false },
 }[S.step]);
@@ -456,11 +445,11 @@ function actsInner() {
   if (S.manage) return mActs();
   if (!S.open) return '';
   const st = STEPS(), l = MODE === 'wide' ? ' m-btn--l' : '';
-  const off = (S.step === 'time' && !S.time) || (S.step === 'when' && !S.date);
+  const off = S.step === 'when' && (!S.date || !S.time || S.waitDay);
   if (S.step === 'choice') return `<span class="grow"></span><button type="button" class="m-btn${l} main" data-act="main">${st.main}</button>`;
   const back = st.back ? `<button type="button" class="m-btn m-btn--soft${l}" data-act="back">${t().back}</button>` : '';
   const main = `<button type="button" class="m-btn${l} main ${st.done ? 'm-btn--soft' : ''} ${S.busy ? 'is-loading' : ''}" data-act="main" ${off ? 'disabled' : ''} ${S.busy ? 'aria-busy="true"' : ''}>${st.main}</button>`;
-  if (S.step === 'time' && isMsg()) return back; /* a message holds the one action, so the row keeps only Back */
+  if (S.step === 'when' && isMsg()) return back; /* a message holds the one action, so the row keeps only Back */
   return back + (MODE === 'wide' ? '<span class="grow"></span>' : '') + main;
 }
 
@@ -468,6 +457,7 @@ function actsInner() {
 let firstPaint = true, shown = '';
 function render(anim) {
   const hadNote = !!document.querySelector('.pg-note'); queueMicrotask(() => { if (hadNote) document.querySelectorAll('.pg-note').forEach(n => { n.style.animation = 'none'; }); }); // (only a note that APPEARS fades in; a re-drawn one stays still)
+  if (S.pop) closePop(true); // (a redraw never leaves a picker half open)
   const prevMode = mb.dataset.mode;
   MODE = modeNow();
   mb.dataset.mode = MODE;
@@ -485,7 +475,7 @@ function render(anim) {
     return;
   }
   const st = S.manage ? mSt() : S.open ? STEPS() : { q: t().qW, sub: '', body: closedBody() };
-  const nosum = (S.manage && S.ms === 'missing') || (!S.manage && (S.step === 'choice' || (MODE !== 'wide' && (S.step === 'when' || S.step === 'time')))); /* phone and mid: the strip starts on Details (the heads already say guests and day) */
+  const nosum = (S.manage && S.ms === 'missing') || (!S.manage && (S.step === 'choice' || (MODE !== 'wide' && S.step === 'when'))); /* phone and mid: the strip starts on Details (the heads already say guests and day) */
   const cls = (firstPaint ? 'fade-once' : '');
   const stageEl = anim && prevMode === MODE ? $('.stage') : null;
   const patch = !!(stageEl && stageEl.firstElementChild && (!!$('#sum, #strip') === !nosum));
@@ -561,15 +551,22 @@ function paintNote() {
   const n = el.firstElementChild;
   glide(() => { if (MODE === 'wide') host.insertBefore(n, $('#acts')); else host.appendChild(n); if (!reduced) n.classList.add('note-in'); });
 }
+function paintFields() { /* a changed value swaps quietly: only the text changes */
+  const gv = $('.of[data-pf=g] b'), dv = $('.of[data-pf=d] b'), g = t().gN(S.guests), d = dateVal();
+  if (gv && gv.textContent !== g) gv.textContent = g;
+  if (dv && dv.textContent !== d) dv.textContent = d;
+  const hp = $('#ghelp'); if (hp) { const h = helpHTML(); if (hp._h !== h) { hp.innerHTML = h; hp._h = h; } }
+}
 function paintWhen() {
   const c = $('#calcol'), tm = $('#timecol');
   glide(() => {
+    paintFields();
     if (c) {
       const h = calHTML();
       if (c._h !== h) {
-        const moved = c._m && c._m !== S.month, side = S.month > c._m ? 'go-f' : 'go-b';
-        c.innerHTML = h; c._h = h;
-        if (moved && !reduced) c.querySelectorAll('.cal-h b,.cal').forEach(e => e.classList.add('in-s', side));
+        const root = mb.getRootNode(), ae = root.activeElement, keep = ae && c.contains(ae) ? ae.dataset.act : '';
+        c.innerHTML = h; c._h = h; // (a new month is a plain swap)
+        if (keep) { const k = c.querySelector(`[data-act=${keep}]:not(:disabled)`) || c.querySelector('.cal button.on'); if (k) k.focus({ preventScroll: true }); }
       }
       c._m = S.month; c.classList.toggle('wait', S.waitMonth);
     }
@@ -581,11 +578,89 @@ function paintWhen() {
   });
 }
 
+/* ---- the two pickers: a pop-over under its field (laptop, mid) or a bottom sheet (phone). One at a time; Esc, a click outside or a pick closes it. */
+const popOpen = () => mb.querySelector('.opp:not(.pop-out), .ops:not(.pop-out)');
+function placePop() { /* measured from the page's own box, so the website box (a Shadow DOM on someone else's page) lands right too */
+  const po = mb.querySelector('.opp:not(.pop-out)'), f = S.pop && $(`.of[data-pf=${S.pop}]`); if (!po || !f) return;
+  const mr = mb.getBoundingClientRect(), fr = f.getBoundingClientRect();
+  po.style.top = (fr.bottom - mr.top + tok('--room-tight')) + 'px';
+  po.style.left = (S.pop === 'g' ? fr.left - mr.left : fr.right - mr.left - po.offsetWidth) + 'px';
+}
+function onPopClick(ev) { /* a click outside the picker closes it and does nothing else; a click on a field goes on to the field's own button */
+  if (!S.pop) return;
+  const path = ev.composedPath(), po = popOpen();
+  if ((po && path.includes(po)) || path.some(n => n.classList && n.classList.contains('of'))) return;
+  ev.stopPropagation(); ev.preventDefault(); closePop(false, !path.some(n => n.tagName === 'A' || n.tagName === 'BUTTON'));
+}
+function onPopKey(ev) {
+  if (!S.pop) return;
+  if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); closePop(false, true); return; }
+  const po = popOpen(); if (!po) return;
+  if (ev.key === 'Tab' && po.classList.contains('ops')) { // (the sheet is modal: Tab stays inside it)
+    const f = [...po.querySelectorAll('button:not(:disabled)')]; if (!f.length) return;
+    const ae = mb.getRootNode().activeElement, i = f.indexOf(ae), n = ev.shiftKey ? (i <= 0 ? f.length - 1 : i - 1) : (i === f.length - 1 ? 0 : i + 1);
+    ev.preventDefault(); f[n].focus({ preventScroll: true }); return;
+  }
+  const dx = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -1, ArrowDown: 1, Home: 0, End: 0 }[ev.key]; if (dx === undefined) return;
+  const ae = mb.getRootNode().activeElement, cells = [...po.querySelectorAll('.opn button, .cal button')];
+  const i = cells.indexOf(ae); if (i < 0) return;
+  ev.preventDefault();
+  const cols = po.querySelector('.opn') ? gCols() : 7, vert = ev.key === 'ArrowUp' || ev.key === 'ArrowDown';
+  if (ev.key === 'Home' || ev.key === 'End') { const k = ev.key === 'Home' ? cells.filter(c => !c.disabled)[0] : cells.filter(c => !c.disabled).pop(); if (k) k.focus({ preventScroll: true }); return; }
+  const step = dx * (vert ? cols : 1);
+  for (let k = i + step; k >= 0 && k < cells.length; k += step) if (!cells[k].disabled) { cells[k].focus({ preventScroll: true }); return; }
+}
+function onPopFocus(ev) { /* focus leaving the picker (Tab on a pop-over) closes it */
+  if (!S.pop) return;
+  const path = ev.composedPath(), po = popOpen();
+  if ((po && path.includes(po)) || path.some(n => n.classList && n.classList.contains('of'))) return;
+  closePop(false, false);
+}
+function closePop(instant, refocus) {
+  const k = S.pop; if (!k) return;
+  S.pop = '';
+  document.removeEventListener('click', onPopClick, true); document.removeEventListener('keydown', onPopKey, true); document.removeEventListener('focusin', onPopFocus, true); window.removeEventListener('resize', placePop);
+  const f = $(`.of[data-pf=${k}]`);
+  if (f) { f.classList.remove('open'); f.setAttribute('aria-expanded', 'false'); if (refocus) f.focus({ preventScroll: true }); }
+  const hp = $('#ghelp'); if (hp) hp.style.visibility = '';
+  mb.querySelectorAll('.opp, .ops, .op-dim').forEach(el => {
+    if (instant || reduced) { el.remove(); return; }
+    el.inert = true; el.querySelectorAll('[id]').forEach(n => n.removeAttribute('id')); el.removeAttribute('id');
+    el.classList.add('pop-out'); setTimeout(() => el.remove(), tok('--m-fast') + 60);
+  });
+}
+function openPop(k) {
+  if (S.state !== 'page' || S.step !== 'when' || S.pop === k) return;
+  if (S.pop) closePop(true);
+  mb.querySelectorAll('.opp, .ops, .op-dim').forEach(e => e.remove());
+  const f = $(`.of[data-pf=${k}]`); if (!f) return;
+  if (k === 'd' && S.date && S.month !== S.date.slice(0, 7)) { // (the calendar opens on the chosen day's month)
+    const m = S.date.slice(0, 7); S.month = m; S.days = S.monthCache.get(`${S.guests}|${m}`) || S.days || []; S.waitMonth = !S.monthCache.has(`${S.guests}|${m}`);
+    if (S.waitMonth) loadMonth(m).then(d => { if (S.month === m && d) { S.days = d; S.waitMonth = false; paintWhen(); } });
+  }
+  S.pop = k; f.classList.add('open'); f.setAttribute('aria-expanded', 'true');
+  const title = k === 'g' ? t().g : t().d, body = k === 'g' ? numsHTML() : `<div id="calcol" class="calcol${S.waitMonth ? ' wait' : ''}">${calHTML()}</div>`;
+  if (MODE === 'phone') mb.insertAdjacentHTML('beforeend', `<div class="op-dim"></div><div class="ops" role="dialog" aria-modal="true" aria-label="${title}"><div class="ops-h"><b>${title}</b><button type="button" class="m-ibtn m-ibtn--quiet" data-act="pop-close" aria-label="${t().close}">${I.x}</button></div>${body}</div>`);
+  else { mb.insertAdjacentHTML('beforeend', `<div class="opp ${k === 'g' ? 'l' : 'r'}" role="dialog" aria-label="${title}">${body}</div>`); placePop(); }
+  const c = $('#calcol'); if (c) { c._h = calHTML(); c._m = S.month; }
+  if (k === 'g') { const hp = $('#ghelp'); if (hp) hp.style.visibility = 'hidden'; }
+  const first = mb.querySelector('.opp .opn button.on, .ops .opn button.on, .opp .cal button.on, .ops .cal button.on') || mb.querySelector('.opp button:not(:disabled), .ops button:not(:disabled)');
+  if (first) first.focus({ preventScroll: true });
+  document.addEventListener('click', onPopClick, true); document.addEventListener('keydown', onPopKey, true); document.addEventListener('focusin', onPopFocus, true); window.addEventListener('resize', placePop);
+}
+function pickGuests(n) {
+  const changed = n !== S.guests;
+  if (changed) { S.guests = n; S.note = ''; paintFields(); }
+  closePop(false, true);
+  if (changed) { paintChrome(); settleWhen(); } // (the days and times load for that count; a time that is still free stays chosen)
+}
+
 /* ------------------------------------------------------------------ the flow */
 /* only the hosted page uses the browser's history (Back works); a box on someone else's site never touches their history */
 const pushH = step => { if (opts.page) history.pushState({ step }, ''); };
 const toTop = () => { if (!embed) window.scrollTo(0, 0); else { const r = mb.getBoundingClientRect(); if (r.top < 0) window.scrollBy(0, r.top - 16); } };
 function goStep(to) { /* Back: the page's popstate and the box's own Back button both land here */
+  if (to === 'time') to = 'when'; // (no separate time step any more)
   if (S.step === 'done' || !to || to === 'done') { if (S.step !== 'when' && S.step !== 'done') { S.step = 'when'; render(true); settleWhen(); } return; }
   if (to === S.step) return;
   S.step = to; S.note = ''; render(true);
@@ -661,24 +736,27 @@ async function settleDay() {
   S.waitDay = false; S.times = times || [];
   if (!times) S.note = t().system;
   if (S.time && !S.times.includes(S.time)) S.time = '';
+  if (S.ev && S.times.length === 1 && !S.time) S.time = S.times[0]; // (an event with one start: it is chosen, the main button is on at once)
 }
 
 async function pickDay(d) {
-  if (d === S.date && S.step === 'when') return; // (the day already chosen: nothing changes)
-  S.date = d; S.time = ''; S.note = '';
+  closePop(false, true);
+  if (d === S.date) return; // (the day already chosen: nothing changes)
+  S.date = d; S.note = ''; // (a chosen time stays if that day has it; settleDay drops it if not)
   mb.querySelectorAll('.cal button').forEach(b => { const on = b.dataset.d === d; b.classList.toggle('on', on); on ? b.setAttribute('aria-pressed', 'true') : b.removeAttribute('aria-pressed'); });
   const cc = $('#calcol'); if (cc) cc._h = calHTML();
-  paintChrome(); paintNote();
-  await settleDay(); // (the day's times load in the background; they show on the next step)
+  const p = settleDay(); // (its first part runs now: cached times show at once, otherwise the old list waits dimmed)
+  paintWhen(); paintChrome(); paintNote();
+  await p;
   if (S.date !== d) return;
-  paintChrome(); paintNote();
+  paintWhen(); paintChrome(); paintNote();
 }
-/* message a / c: "See times {next day}" shows the next free day's times in the same step */
+/* message a / c: "See times {next day}" shows the next free day's times in the same place */
 async function seeDay() {
   const d = nextFree(); if (!d) return;
   S.date = d; S.time = ''; S.note = ''; S.times = null; S.waitDay = false;
-  await settleDay(); if (S.date !== d || S.step !== 'time') return;
-  fadeSame = true; try { render(true); } finally { fadeSame = false; }
+  await settleDay(); if (S.date !== d || S.step !== 'when') return;
+  paintWhen(); paintChrome(); paintNote();
 }
 function pickTime(x) {
   S.time = x; S.note = '';
@@ -755,7 +833,7 @@ async function submit() {
   const e = r.error || 'system';
   if (e === 'not_free') {
     S.dayCache.clear(); S.monthCache.clear(); S.time = '';
-    S.step = 'time'; pushH('time'); S.errs = {};
+    S.step = 'when'; pushH('when'); S.errs = {};
     render(true); S.note = t().notFree; paintNote(); await settleWhen({ noSearch: true }); S.note = t().notFree; paintNote(); return;
   }
   let redraw = false; /* field errors and the robot check redraw the form as before; the other notes leave the form alone */
@@ -782,24 +860,19 @@ mb.addEventListener('click', ev => {
   else if (a === 'm-yes') mCancel();
   else if (a === 'm-new') mNew();
   else if (a === 'm-retry') { S.comingFail = false; saveComing(); }
-  else if (a === 'minus' || a === 'plus') {
-    S.guests = Math.min(S.max, Math.max(S.min, S.guests + (a === 'plus' ? 1 : -1)));
-    rollNum(S.guests, a === 'plus' ? 1 : -1);
-    $('[data-act=minus]').disabled = S.guests <= S.min; $('[data-act=plus]').disabled = S.guests >= S.max;
-    const hp = $('#ghelp'); if (hp) { const h = helpHTML(); if (hp._h !== h) { hp.innerHTML = h; hp._h = h; } } // (the help line swaps quietly)
-    S.time = ''; paintChrome(); prefetchMonth();
-  }
   else if (a === 'main') {
     if (S.step === 'choice') { pickCard(S.card, true); }
-    else if (S.step === 'when') { if (S.date) setStep('time', true); }
-    else if (S.step === 'time') { if (S.time) setStep('details', true); }
+    else if (S.step === 'when') { if (S.date && S.time && !S.waitDay) setStep('details', true); }
     else if (S.step === 'details') submit();
     else if (S.step === 'done') { S.ref = ''; S.time = ''; S.note = ''; setStep('when', true); }
   }
-  else if (a === 'back') { if (opts.page) history.back(); else goStep(S.step === 'details' ? 'time' : S.step === 'time' ? 'when' : S.step === 'when' && S.choice ? 'choice' : 'when'); }
+  else if (a === 'back') { if (opts.page) history.back(); else goStep(S.step === 'details' ? 'when' : S.step === 'when' && S.choice ? 'choice' : 'when'); }
   else if (a === 'goto') setStep(b.dataset.to, true);
   else if (a === 'msg-day') seeDay();
-  else if (a === 'msg-back') setStep('when', true);
+  else if (a === 'msg-date') openPop('d');
+  else if (a === 'pop-g' || a === 'pop-d') { const k = a.slice(4); if (S.pop === k) closePop(false, true); else openPop(k); }
+  else if (a === 'pop-close') closePop(false, true);
+  else if (a === 'gpick') pickGuests(Number(b.dataset.n));
   else if (a === 'day') pickDay(b.dataset.d);
   else if (a === 'time') pickTime(b.dataset.t);
   else if (a === 'prev') moveMonth(-1);
@@ -817,7 +890,7 @@ mb.addEventListener('keydown', ev => {
 });
 mb.addEventListener('error', ev => { if (ev.target.classList && ev.target.classList.contains('photo')) { S.photoBad = true; render(false); } }, true);
 if (opts.page) window.addEventListener('popstate', ev => goStep(ev.state && ev.state.step));
-const onMode = () => { if (S.state === 'page' || S.state === 'nope' || S.state === 'fail') { if (modeNow() !== MODE) { render(false); if (S.step === 'when' || S.step === 'time') paintWhen(); } } };
+const onMode = () => { if (S.state === 'page' || S.state === 'nope' || S.state === 'fail') { if (modeNow() !== MODE) { render(false); if (S.step === 'when') paintWhen(); } } };
 if (embed) { if (window.ResizeObserver) new ResizeObserver(onMode).observe(mb); } else window.addEventListener('resize', onMode);
 /* the iframe tells the page around it how tall it is, so the page can size the frame (listener: embed.js) */
 if (opts.frame && window.ResizeObserver && parent !== window) {
@@ -826,7 +899,6 @@ if (opts.frame && window.ResizeObserver && parent !== window) {
 }
 
 /* ------------------------------------------------------------------ start */
-function prefetchMonth() { if (S.open && S.month) loadMonth(S.month).then(d => { if (d && S.step === 'when') settleWhen(); }); }
 function pickCard(id, go) { /* the choice step: one row chosen (radio), Next goes on */
   const c = S.cards.find(x => x.id === id) || S.cards[0];
   if (S.card !== c.id) { S.card = c.id; S.ev = c.ev ? c : null; S.monthCache.clear(); S.dayCache.clear(); S.first = null; S.date = ''; S.time = '';
