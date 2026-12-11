@@ -217,13 +217,17 @@ a{color:inherit}
 .q{text-wrap:balance}
 .m-btn:disabled,.m-btn.is-off{pointer-events:none}
 
-/* the guests stepper */
-.stp{display:inline-flex;align-items:center;height:var(--s-12);border-radius:var(--r-m);background:var(--c-inset)}
-.stp button{width:var(--s-12);height:100%;display:grid;place-items:center;color:var(--c-ink-2);border-radius:var(--r-m);transition:background-color var(--m-hov-time) var(--e-hover)}
-.stp button:hover:not(:disabled){background:var(--c-hover)}
-.stp button:disabled{color:var(--c-faint)}
-.stp b{min-width:calc(3 * var(--s-12));text-align:center;font:var(--t-strong);font-size:15px;font-variant-numeric:tabular-nums;color:var(--c-ink)}
-.stp svg{width:var(--i-m);height:var(--i-m)}
+/* the Guests field (a field like the others: label over the value, - and + inside it at the right) */
+.gf{display:flex;align-items:center;height:var(--s-12);border-radius:var(--r-m);background:var(--c-inset)}
+.gf-v{flex:1;min-width:0;display:flex;flex-direction:column;padding-left:var(--room-field-x)}
+.gf-v > span{font:var(--t-label);color:var(--c-ink-2)}
+.gf-v b{display:flex;font:var(--t-strong);color:var(--c-ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.gf button{width:var(--s-12);height:100%;flex:none;display:grid;place-items:center;color:var(--c-ink-2);border-radius:var(--r-m);transition:background-color var(--m-hov-time) var(--e-hover)}
+.gf button:hover:not(:disabled){background:var(--c-hover)}
+.gf button:disabled{color:var(--c-faint)}
+.gf svg{width:var(--i-m);height:var(--i-m)}
+.gf-help{margin-top:var(--room-tight)}
+.gf-help a{color:var(--c-accent-ink);text-decoration:underline;text-decoration-color:var(--c-a200);text-underline-offset:3px}
 
 /* calendar */
 .cal-h{display:flex;align-items:center;justify-content:space-between;height:var(--h-ctl)}
@@ -233,23 +237,22 @@ a{color:inherit}
 .cal-h .m-ibtn--quiet:hover:not(:disabled){background:var(--c-hover)}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin-top:var(--room-tight)}
 .cal i{font-style:normal;font:var(--t-label);color:var(--c-mute);text-align:center;line-height:20px}
-.cal button{height:var(--h-ctl-l);display:grid;place-items:center;border-radius:var(--r-m);font:var(--t-body);font-weight:500;color:var(--c-ink);font-variant-numeric:tabular-nums;position:relative;transition:background-color var(--m-hov-time) var(--e-hover)}
+.cal button{width:var(--s-12);height:var(--s-12);justify-self:center;display:grid;place-items:center;border-radius:var(--r-m);font:var(--t-body);font-weight:500;color:var(--c-ink);font-variant-numeric:tabular-nums;position:relative;transition:background-color var(--m-hov-time) var(--e-hover)}
 .cal button:hover:not(:disabled){background:var(--c-hover)}
+.cal button:not(:disabled){font-weight:600}
 .cal button:disabled{color:var(--c-faint);font-weight:450}
 .cal button.today::after{content:'';position:absolute;bottom:5px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--c-accent)}
 .cal button.on,.cal button.on:hover{background:var(--c-chosen);color:var(--c-chosen-ink);font-weight:600}
 .wait{opacity:.4;transition:opacity var(--m-base) var(--e-out)}
-.when > div{transition:opacity var(--m-base) var(--e-out)}
+#calcol,#timecol{transition:opacity var(--m-base) var(--e-out)}
 .noday{margin-top:var(--room-tight);font:var(--t-small);color:var(--c-mute)}
 .noday button{color:var(--c-accent-ink);font-weight:600;text-decoration:underline;text-decoration-color:var(--c-a200);text-underline-offset:3px;border-radius:var(--r-xs)}
 
 /* times */
-.t-lab{font:var(--t-label);color:var(--c-mute);height:20px;display:flex;align-items:center}
-.times{display:grid;gap:var(--room-tight);margin-top:var(--room-tight);grid-template-columns:repeat(4,minmax(0,1fr))}
-.times button{height:var(--h-ctl);border-radius:var(--r-m);background:var(--c-inset);font:var(--t-body);font-weight:500;color:var(--c-ink);font-variant-numeric:tabular-nums;transition:background-color var(--m-hov-time) var(--e-hover)}
+.times{display:grid;gap:var(--room-tight);grid-template-columns:repeat(4,minmax(0,1fr));align-content:start}
+.times button{height:var(--s-12);border-radius:var(--r-m);background:var(--c-inset);font:var(--t-body);font-weight:500;color:var(--c-ink);font-variant-numeric:tabular-nums;transition:background-color var(--m-hov-time) var(--e-hover)}
 .times button:hover{background:var(--c-hover)}
 .times button.on,.times button.on:hover{background:var(--c-chosen);color:var(--c-chosen-ink);font-weight:600;box-shadow:var(--d-ring-on)}
-.no-times{grid-column:1/-1;font:var(--t-body);color:var(--c-mute);padding-top:var(--room-tight)}
 
 /* form */
 .form{display:grid;grid-template-columns:1fr 1fr;gap:var(--room-between)}
@@ -284,11 +287,15 @@ textarea.m-input{resize:none;display:block;padding:var(--room-field-y) var(--roo
 .m-btn--soft:hover:not(:disabled):not(.is-loading){background:var(--c-hover)}
 .m-btn--danger:hover:not(:disabled):not(.is-loading){background:var(--c-bad-hover)}
 
-/* the more-guests line */
+/* the closed page's one line (the place is not open for booking) */
 .big{display:flex;gap:var(--s-3);align-items:flex-start;padding:var(--s-3) var(--s-4);border-radius:var(--r-l);background:var(--c-inset);font:var(--t-body);color:var(--c-ink-2)}
 .big svg{flex:none;margin-top:2px;color:var(--c-mute)}
 .big b{font-weight:600;color:var(--c-ink)}
 
+/* step 1 and 2 of the booking (design-spec guests-step-v2): the calendar fills the panel, the times keep their height, a message sits centred */
+.d1{display:flex;flex-direction:column}
+.d1 .gf-c{margin-bottom:var(--room-section)}
+.msg{display:flex}
 .foot-line{font:var(--t-small);color:var(--c-mute);text-align:center}
 .foot-line .dot{margin:0 var(--s-2);color:var(--c-faint)}
 
@@ -311,7 +318,7 @@ textarea.m-input{resize:none;display:block;padding:var(--room-field-y) var(--roo
 /* ================= WIDE (1018 and up) ================= */
 .mb[data-mode=wide]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--room-section);min-height:100vh;padding:var(--s-12) var(--s-6)}
 .mb[data-mode=wide] .lang-l{position:absolute;top:var(--s-6);right:var(--s-6)}
-.mb[data-mode=wide] .bk{display:grid;grid-template-columns:var(--w-rail) var(--w-pop-m);height:calc(2 * var(--h-empty) + var(--s-12) + var(--s-2));background:var(--c-card);border-radius:var(--r-2xl);box-shadow:var(--d-card-rest);overflow:hidden;corner-shape:var(--corner-shape)}
+.mb[data-mode=wide] .bk{display:grid;grid-template-columns:var(--w-rail) var(--w-pop-m);height:calc(2 * var(--h-empty) + 4 * var(--s-12));background:var(--c-card);border-radius:var(--r-2xl);box-shadow:var(--d-card-rest);overflow:hidden;corner-shape:var(--corner-shape)}
 .mb[data-mode=wide] .side{background:var(--c-panel);padding:var(--s-8);display:flex;flex-direction:column;box-shadow:inset -1px 0 0 var(--c-line);min-width:0}
 .mb[data-mode=wide] .side .photo{aspect-ratio:16/9;margin-bottom:var(--room-section);flex:none}
 .mb[data-mode=wide] .side .addr{margin-top:var(--room-tight)}
@@ -326,13 +333,10 @@ textarea.m-input{resize:none;display:block;padding:var(--room-field-y) var(--roo
 .mb[data-mode=wide] .content{margin-top:var(--room-section);flex:1;min-height:0;margin-bottom:var(--room-section)}
 .acts{display:flex;align-items:center;gap:var(--room-tight)}
 .acts .grow{flex:1}
-.mb[data-mode=wide] .when{display:grid;grid-template-columns:calc(7 * var(--h-ctl-l)) minmax(0,1fr);gap:var(--s-8);height:100%}
-.mb[data-mode=wide] .when > div{display:flex;flex-direction:column;min-height:0}
-.mb[data-mode=wide] .when .cal{flex:1;grid-template-rows:20px;grid-auto-rows:1fr;align-items:center}
-.mb[data-mode=wide] .when .times{grid-auto-rows:var(--h-ctl-s);align-content:start} /* (2026-12-11) times keep their height; a short list never stretches to fill the column */
-.mb[data-mode=wide] .when .times button{height:var(--h-ctl-s)}
-.mb[data-mode=wide] .guests-c{display:flex;flex-direction:column;gap:var(--room-between);align-items:flex-start}
-.guests-c .m-help{margin-top:calc(-1 * var(--s-2))}
+.mb[data-mode=wide] .d1{height:100%}
+.mb[data-mode=wide] .d1 #calcol{flex:1;display:flex;flex-direction:column;min-height:0}
+.mb[data-mode=wide] .d1 .cal{flex:1;grid-template-rows:20px;grid-auto-rows:1fr;align-items:center}
+.mb[data-mode=wide] #timecol,.mb[data-mode=wide] .msg{height:100%}
 .done-c{display:flex;flex-direction:column;align-items:flex-start}
 .done-c .q{margin-top:var(--room-between)}
 .done-c > .ref-box{margin-top:var(--room-section);align-self:stretch}
@@ -368,11 +372,8 @@ textarea.m-input{resize:none;display:block;padding:var(--room-field-y) var(--roo
 .strip b.none{color:var(--c-faint);font-weight:450}
 .mb[data-mode=phone] .stage,.mb[data-mode=mid] .stage{margin-top:var(--room-section)}
 .mb[data-mode=phone] .content,.mb[data-mode=mid] .content{margin-top:var(--room-between)}
-.mb[data-mode=phone] .times button,.mb[data-mode=phone] .cal button{height:var(--h-ctl)}
-.mb[data-mode=phone] .when > div + div,.mb[data-mode=mid] .when > div + div{margin-top:var(--room-section)}
-.mb[data-mode=phone] .guests-c,.mb[data-mode=mid] .guests-c{display:flex;flex-direction:column;gap:var(--room-between)}
-.mb[data-mode=phone] .stp{height:var(--h-ctl);justify-content:space-between;width:100%}
-.mb[data-mode=phone] .stp button{width:calc(var(--h-ctl) + var(--s-4))}
+.mb[data-mode=phone] .times{grid-template-columns:repeat(3,minmax(0,1fr))}
+.mb[data-mode=phone] .msg,.mb[data-mode=mid] .msg{padding:var(--s-8) 0}
 .mb[data-mode=phone] .form{gap:var(--room-between) var(--s-3)}
 .mb[data-mode=phone] .m-input{height:var(--h-ctl);font-size:var(--fs-field)}
 .mb[data-mode=phone] textarea.m-input{height:88px}
@@ -386,7 +387,6 @@ textarea.m-input{resize:none;display:block;padding:var(--room-field-y) var(--roo
 /* (2026-12-11) mid width: the language button sits in the head, as on the phone (it used to touch the card's top edge) */
 /* (mid uses the phone head: photo, name, language button on the right) */
 .mb[data-mode=mid] .form{gap:var(--room-between)}
-.mb[data-mode=mid] .times{grid-template-columns:repeat(6,minmax(0,1fr))}
 .mb[data-mode=phone] .lang-l{display:none}
 .note-i{margin-top:var(--room-between)}
 .mb[data-mode=wide] .note-i{display:none}
@@ -396,8 +396,6 @@ textarea.m-input{resize:none;display:block;padding:var(--room-field-y) var(--roo
 .m-field{position:relative}
 .herr{position:absolute;top:calc(100% + 1px);left:0;line-height:14px;white-space:nowrap}
 .mb[data-mode=wide] .mbi{display:flex;flex-direction:column;align-items:center;gap:var(--room-section)}
-.mb[data-mode=mid] .stp{height:var(--h-ctl);justify-content:space-between;width:100%}
-.mb[data-mode=mid] .stp button{width:calc(var(--h-ctl) + var(--s-4))}
 
 /* ================= the website box and the iframe (embed.js, ?embed=1): the same layout, without the page around it ================= */
 .mise-embed body{background:transparent}
@@ -456,10 +454,10 @@ textarea.m-input{resize:none;display:block;padding:var(--room-field-y) var(--roo
 /* ---------- 3. micro-interactions ---------- */
 .m-btn{transition:background-color var(--m-hov-time) var(--e-hover),color var(--m-fast) var(--e-out),opacity var(--m-base) var(--e-out),transform var(--m-fast) var(--e-out)}
 .m-ibtn,.lang{transition:background-color var(--m-hov-time) var(--e-hover),transform var(--m-fast) var(--e-out)}
-.stp button{transition:background-color var(--m-hov-time) var(--e-hover),color var(--m-base) var(--e-out),transform var(--m-fast) var(--e-out)}
+.gf button{transition:background-color var(--m-hov-time) var(--e-hover),color var(--m-base) var(--e-out),transform var(--m-fast) var(--e-out)}
 .cal button{transition:background-color var(--m-hov-time) var(--e-hover),color var(--m-base) var(--e-out),transform var(--m-fast) var(--e-out)}
 .times button{position:relative;transition:background-color var(--m-hov-time) var(--e-hover),color var(--m-base) var(--e-out),transform var(--m-fast) var(--e-out)}
-.m-btn:active:not(:disabled):not(.is-loading),.m-ibtn:active:not(:disabled),.stp button:active:not(:disabled),.cal button:active:not(:disabled),.times button:active,.lang:active{transform:scale(var(--m-press))}
+.m-btn:active:not(:disabled):not(.is-loading),.m-ibtn:active:not(:disabled),.gf button:active:not(:disabled),.cal button:active:not(:disabled),.times button:active,.lang:active{transform:scale(var(--m-press))}
 /* a chosen time: the ring fades in on its own layer (opacity) instead of a box-shadow snapping on */
 .times button::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:var(--d-ring-on);opacity:0;pointer-events:none;transition:opacity var(--m-base) var(--e-out)}
 .times button.on,.times button.on:hover{box-shadow:none}
@@ -467,9 +465,9 @@ textarea.m-input{resize:none;display:block;padding:var(--room-field-y) var(--roo
 /* the day or time just chosen settles into place (JS adds .settle once) */
 .cal button.settle,.times button.settle{animation:settle var(--m-base) var(--e-out) backwards}
 /* the guest number rolls: the new one rises in, the old one leaves the other way */
-.stp b{display:flex;align-items:center;justify-content:center;white-space:nowrap}
-.stp .gn-n{display:inline-grid;justify-items:end;overflow:clip}
-.stp .rn{grid-area:1/1;white-space:nowrap}
+.gf-v b{align-items:center}
+.gf .gn-n{display:inline-grid;justify-items:end;overflow:clip}
+.gf .rn{grid-area:1/1;white-space:nowrap}
 .rn-in{animation:roll-in var(--m-base) var(--e-out) backwards}
 .rn-out{animation:roll-out var(--m-fast) var(--e-in) both}
 .dy-u{--dy:1}
@@ -528,3 +526,5 @@ textarea.m-input{resize:none;display:block;padding:var(--room-field-y) var(--roo
 .end-q{font:var(--t-title-m);letter-spacing:var(--tr-title);color:var(--c-ink);text-wrap:balance}.end-sub{font:var(--t-body);color:var(--c-mute);text-wrap:balance}
 .mb[data-mode=wide] .bk.ended .wstage{display:flex}
 .end-c .m-btn{text-decoration:none;display:inline-flex;align-items:center;height:var(--h-ctl-l)}
+
+.end-c .m-btn svg{width:var(--i-m);height:var(--i-m)}

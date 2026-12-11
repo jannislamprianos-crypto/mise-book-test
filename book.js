@@ -25,17 +25,17 @@ const LS_FILL = 'mise-book-fill'; /* the change-or-cancel page hands name, phone
 const T = {
   nb: {
     htmlLang: 'nb', other: 'English', yours: 'Din reservasjon', g: 'Gjester', d: 'Dato', t: 'Tid',
-    qG: 'Hvor mange gjester?', subG: 'Velg antall, så ser du ledige dager og tider.', kids: 'Barn teller også som gjester.',
+    kids: 'Barn teller også som gjester.', fewer: 'Færre gjester', more: 'Flere gjester',
     gN: n => n + (n === 1 ? '\u00A0gjest' : '\u00A0gjester'),
-    bigPhone: (n, p) => `<b>Flere enn ${n} gjester?</b> Ring oss på ${p}, så finner vi en løsning.`,
-    bigMail: (n, p) => `<b>Flere enn ${n} gjester?</b> ${p}, så svarer vi deg.`, bigMailLink: 'Send oss en forespørsel',
-    bigNone: (n, name) => `<b>Flere enn ${n} gjester?</b> Ta kontakt med ${name}.`,
-    nextG: 'Neste: dato og tid', back: 'Tilbake',
+    bigQ: n => `Flere enn\u00A0${n}?`, bigCall: p => `Ring ${p}`, bigMail: 'Send oss en e-post',
+    back: 'Tilbake',
     qC: 'Hva vil du reservere?', subC: 'Et bord når det passer deg, eller et av arrangementene våre.', nextC: 'Neste', tbl: 'Bord', fullC: 'Fullt', everyDay: 'Alle dager', range: (a, b) => `${a}–${b}\u00A0gjester`,
     bookEv: n => `Reserver ${n}`, endedPast: n => `${n} er over for i år.`, endedOff: n => `${n} er ikke åpent for reservasjon nå.`, endedSub: n => `Du kan fortsatt reservere bord eller se andre arrangementer hos ${n}.`, endedBtn: n => `Reserver hos ${n}`, atTime: 'kl.',
-    qW: 'Når vil dere komme?', subW: n => `Grå dager har ingen ledige bord for ${n}.`, wd: ['ma', 'ti', 'on', 'to', 'fr', 'lø', 'sø'],
-    free: d => `Ledige tider ${d}`, nextW: 'Neste: dine opplysninger',
-    noDays: m => `Ingen ledige dager i ${m}.`, see: m => `Se ${m}`, noTimes: 'Ingen ledige tider denne dagen.',
+    qW: 'Når vil dere komme?', subW: 'Grå dager har ingen ledige bord for så mange gjester.', wd: ['ma', 'ti', 'on', 'to', 'fr', 'lø', 'sø'],
+    nextW: 'Neste: velg tid', qT: 'Velg tid', subT: (d, g) => `${d} · ${g}`, nextT: 'Neste: dine opplysninger',
+    noDays: m => `Ingen ledige dager i ${m}.`, see: m => `Se ${m}`,
+    aQ: 'Ingen ledige bord denne dagen', aSub: 'Alt er reservert for så mange gjester.', aBtn: d => `Se tider ${d}`, aOther: 'Velg en annen dag',
+    cQ: n => `${n} er fullbooket`, cSub: 'Det er ingen plasser igjen denne kvelden.', cBtn: d => `Se ${d}`, cBook: n => `Reserver bord hos ${n}`,
     qD: 'Dine opplysninger', subD: n => `${n} bruker dem bare til denne reservasjonen.`, first: 'Fornavn', last: 'Etternavn', mob: 'Mobil', mail: 'E-post',
     note: n => `Melding til ${n} (valgfritt)`,
     consent: `Når du reserverer, godtar du <a href="${PRIVACY_URL}?lang=nb" target="_blank" rel="noopener">personvernerklæringen</a>.`, book: 'Reserver bord',
@@ -61,17 +61,17 @@ const T = {
   },
   en: {
     htmlLang: 'en', other: 'Norsk', yours: 'Your booking', g: 'Guests', d: 'Date', t: 'Time',
-    qG: 'How many guests?', subG: 'Choose the number, then you see free days and times.', kids: 'Children count as guests too.',
+    kids: 'Children count as guests too.', fewer: 'Fewer guests', more: 'More guests',
     gN: n => n + (n === 1 ? '\u00A0guest' : '\u00A0guests'),
-    bigPhone: (n, p) => `<b>More than ${n} guests?</b> Call us on ${p} and we will find a way.`,
-    bigMail: (n, p) => `<b>More than ${n} guests?</b> ${p} and we will reply.`, bigMailLink: 'Send us a request',
-    bigNone: (n, name) => `<b>More than ${n} guests?</b> Please contact ${name}.`,
-    nextG: 'Next: date and time', back: 'Back',
+    bigQ: n => `More than\u00A0${n}?`, bigCall: p => `Call ${p}`, bigMail: 'Email us',
+    back: 'Back',
     qC: 'What would you like to book?', subC: 'A table when it suits you, or one of our events.', nextC: 'Next', tbl: 'Table', fullC: 'Full', everyDay: 'Every day', range: (a, b) => `${a}–${b}\u00A0guests`,
     bookEv: n => `Book ${n}`, endedPast: n => `${n} is over for this year.`, endedOff: n => `${n} isn't open for booking right now.`, endedSub: n => `You can still book a table or see other events at ${n}.`, endedBtn: n => `Book at ${n}`, atTime: 'at',
-    qW: 'When would you like to come?', subW: n => `Grey days have no free table for ${n}.`, wd: ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'],
-    free: d => `Free times on ${d}`, nextW: 'Next: your details',
-    noDays: m => `No free days in ${m}.`, see: m => `See ${m}`, noTimes: 'No free times on this day.',
+    qW: 'When would you like to come?', subW: 'Grey days have no free table for that many guests.', wd: ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'],
+    nextW: 'Next: choose a time', qT: 'Choose a time', subT: (d, g) => `${d} · ${g}`, nextT: 'Next: your details',
+    noDays: m => `No free days in ${m}.`, see: m => `See ${m}`,
+    aQ: 'No free tables this day', aSub: 'Everything is booked for that many guests.', aBtn: d => `See times on ${d}`, aOther: 'Choose another day',
+    cQ: n => `${n} is fully booked`, cSub: 'There are no places left this evening.', cBtn: d => `See ${d}`, cBook: n => `Book a table at ${n}`,
     qD: 'Your details', subD: n => `${n} uses them for this booking only.`, first: 'First name', last: 'Last name', mob: 'Mobile', mail: 'Email',
     note: n => `Message to ${n} (optional)`,
     consent: `By booking you accept the <a href="${PRIVACY_URL}?lang=en" target="_blank" rel="noopener">privacy notice</a>.`, book: 'Book table',
@@ -183,6 +183,7 @@ async function bookTick(btn) {
 
 const I = {
   ticket: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/><path d="M14 7v10"/></svg>',
+  cal: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>',
   globe: '<svg class="m-i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>',
   phone: '<svg class="m-i" viewBox="0 0 24 24"><path d="M5 4h3.5l1.6 4.2-2.2 1.4a11 11 0 0 0 6.5 6.5l1.4-2.2L20 15.5V19a1.5 1.5 0 0 1-1.6 1.5C10.6 20 4 13.4 3.5 5.6A1.5 1.5 0 0 1 5 4z"/></svg>',
   minus: '<svg class="m-i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg>',
@@ -223,7 +224,7 @@ const S = {
   lang: opts.lang === 'en' ? 'en' : 'nb', slug: slug || '', place: null, cards: [], open: true, phone: '', email: '', photo: '', photoBad: false, first: null, mail: false,
   card: 1, ev: null, evSlug: String(opts.event || '').toLowerCase(), choice: false, logo: '', pnote: '', ended: null,
   state: 'loading', // loading | page | nope | fail | ended
-  step: 'guests', guests: 2, min: 1, max: 8,
+  step: 'when', guests: 2, min: 1, max: 8,
   month: '', date: '', time: '', days: null, times: null, waitMonth: false, waitDay: false,
   form: { first: '', last: '', code: '+47', phone: '', email: '', note: '' }, errs: {}, note: '', busy: false, ref: '',
   monthCache: new Map(), dayCache: new Map(), seqM: 0, seqD: 0,
@@ -283,13 +284,13 @@ const telHTML = () => S.phone ? `<a class="tel" href="${esc(telHref(S.phone))}">
 const langBtn = cls => embed ? '' : `<button class="lang ${cls || ''}" data-act="lang" type="button">${I.globe}${t().other}</button>`;
 const footHTML = () => `<footer class="foot-line">${t().by}<span class="dot">·</span><a href="${PRIVACY_URL}?lang=${S.lang}" target="_blank" rel="noopener">${t().priv}</a></footer>`;
 
-const orderI = { guests: 0, when: 1, details: 2, done: 3 };
+const orderI = { when: 0, time: 1, details: 2, done: 3 };
 function summaryVals() {
   if (S.manage && S.m) { const m = S.m; return [[t().g, t().gN(m.guests), false, ''], [t().d, MODE === 'wide' ? dateLong(m.date) : dateShort(m.date), false, ''], [t().t, m.time, false, '']]; }
   const at = orderI[S.step];
-  const g = t().gN(S.guests), d = at >= 1 && S.date ? (MODE === 'wide' ? dateLong(S.date) : dateShort(S.date)) : '', tm = at >= 1 && S.date && S.time ? S.time : '';
-  const can = [at >= 1 && at < 3, at >= 2 && at < 3 && !!d, at >= 2 && at < 3 && !!tm];
-  const to = ['guests', 'when', 'when'];
+  const g = t().gN(S.guests), d = at >= 0 && S.date ? (MODE === 'wide' ? dateLong(S.date) : dateShort(S.date)) : '', tm = at >= 1 && S.date && S.time ? S.time : '';
+  const can = [at >= 1 && at < 3, at >= 1 && at < 3 && !!d, at >= 2 && at < 3 && !!tm];
+  const to = ['when', 'when', 'time'];
   return [[t().g, g, can[0], to[0]], [t().d, d, can[1], to[1]], [t().t, tm, can[2], to[2]]];
 }
 const valHTML = v => v[1] ? (v[2] ? `<button class="sv" type="button" data-act="goto" data-to="${v[3]}">${esc(v[1])}</button>` : esc(v[1])) : '–';
@@ -303,15 +304,15 @@ function stripHTML() {
 }
 
 /* ---- the steps' bodies */
-function bigLine() {
-  const n = S.max, p = S.phone;
-  if (p) return t().bigPhone(n, `<a class="nb" href="${esc(telHref(p))}">${esc(p)}</a>`);
-  if (S.email) return t().bigMail(n, `<a href="mailto:${esc(S.email)}?subject=${encodeURIComponent(t().mailSubject)}">${t().bigMailLink}</a>`);
-  return t().bigNone(n, esc(name()));
+/* the large-group line under the Guests field: only at the maximum; a tel: link, else a mailto: link, else the children line stays */
+function helpHTML() {
+  const n = S.max;
+  if (S.guests >= n && S.phone) return `${t().bigQ(n)} <a class="nb" href="${esc(telHref(S.phone))}">${esc(t().bigCall(S.phone.replace(/ /g, '\u00A0')))}</a>`;
+  if (S.guests >= n && S.email) return `${t().bigQ(n)} <a class="nb" href="mailto:${esc(S.email)}?subject=${encodeURIComponent(t().mailSubject)}">${t().bigMail}</a>`;
+  return t().kids;
 }
-function guestsBody() {
-  return `<div class="guests-c"><div class="stp"><button type="button" data-act="minus" aria-label="−" ${S.guests <= S.min ? 'disabled' : ''}>${I.minus}</button><b id="gnum" aria-live="polite"><span class="gn-n"><span class="rn">${S.guests}</span></span><span class="gn-w">${gWord(S.guests)}</span></b><button type="button" data-act="plus" aria-label="+" ${S.guests >= S.max ? 'disabled' : ''}>${I.plus}</button></div>
-    <div class="m-help">${t().kids}</div><div class="big">${I.people}<div>${bigLine()}</div></div></div>`;
+function guestsField() {
+  return `<div class="gf-c"><div class="gf" role="group" aria-label="${t().g}"><div class="gf-v"><span>${t().g}</span><b id="gnum" aria-live="polite"><span class="gn-n"><span class="rn">${S.guests}</span></span><span class="gn-w">${gWord(S.guests)}</span></b></div><button type="button" data-act="minus" aria-label="${t().fewer}" ${S.guests <= S.min ? 'disabled' : ''}>${I.minus}</button><button type="button" data-act="plus" aria-label="${t().more}" ${S.guests >= S.max ? 'disabled' : ''}>${I.plus}</button></div><div class="m-help gf-help" id="ghelp">${helpHTML()}</div></div>`;
 }
 function calHTML() {
   const [y, m] = S.month.split('-').map(Number), n = new Date(Date.UTC(y, m, 0)).getUTCDate();
@@ -329,15 +330,23 @@ function calHTML() {
   const msg = none ? `<div class="noday">${t().noDays(monthName(S.month))}${S.month < maxM ? ` <button type="button" data-act="next">${t().see(monthName(nextM))}</button>` : ''}</div>` : '';
   return head + `<div class="cal">${h}</div>` + msg;
 }
+/* the time step: a grid of times, or one quiet message when there is nothing to pick (a: no free times that day, c: the event is full) */
+const isMsg = () => !!(S.date && S.times && !S.times.length && !S.waitDay);
+const nextFree = () => (S.days || []).find(d => d > S.date) || '';
+function msgHTML() {
+  const nx = nextFree(), blk = (ic, q, sub, btn) => `<div class="msg"><div class="end-c"><span class="end-ic">${ic}</span><div class="end-q">${q}</div><div class="end-sub">${sub}</div>${btn}</div></div>`;
+  if (S.ev) return blk(I.ticket, esc(t().cQ(S.ev.name)), t().cSub, nx ? `<button type="button" class="m-btn main" data-act="msg-day">${esc(t().cBtn(dateLong(nx)))}</button>` : `<a class="m-btn main" href="/${encodeURIComponent(S.slug)}?lang=${S.lang}">${esc(t().cBook(name()))}</a>`);
+  return blk(I.cal, t().aQ, t().aSub, `<button type="button" class="m-btn main" data-act="${nx ? 'msg-day' : 'msg-back'}">${esc(nx ? t().aBtn(dateLong(nx)) : t().aOther)}</button>`);
+}
 function timesHTML() {
-  const lab = S.date ? t().free(dateLong(S.date)) : '';
-  let body = '';
-  if (S.times && S.times.length) body = S.times.map(x => `<button type="button" data-act="time" data-t="${x}" class="${x === S.time ? 'on' : ''}" ${x === S.time ? 'aria-pressed="true"' : ''}>${x}</button>`).join('');
-  else if (S.date && S.times && !S.waitDay) body = `<div class="no-times">${t().noTimes}</div>`;
-  return `<div class="t-lab">${lab}</div><div class="times">${body}</div>`;
+  if (S.times && S.times.length) return `<div class="times">${S.times.map(x => `<button type="button" data-act="time" data-t="${x}" class="${x === S.time ? 'on' : ''}" ${x === S.time ? 'aria-pressed="true"' : ''}>${x}</button>`).join('')}</div>`;
+  return isMsg() ? msgHTML() : '<div class="times"></div>';
 }
 function whenBody() {
-  return `<div class="when"><div id="calcol" class="${S.waitMonth ? 'wait' : ''}">${calHTML()}</div><div id="timecol" class="${S.waitDay ? 'wait' : ''}">${timesHTML()}</div></div>`;
+  return `<div class="d1">${guestsField()}<div id="calcol" class="${S.waitMonth ? 'wait' : ''}">${calHTML()}</div></div>`;
+}
+function timeBody() {
+  return `<div id="timecol" class="${S.waitDay ? 'wait' : ''}">${timesHTML()}</div>`;
 }
 const err = k => S.errs[k] ? `<span class="m-help m-help--bad herr">${S.errs[k]}</span>` : '';
 function detailsBody() {
@@ -364,8 +373,8 @@ function closedBody() {
 
 const STEPS = () => ({
   choice: { q: t().qC, sub: t().subC, body: choiceBody(), main: t().nextC, back: false },
-  guests: { q: t().qG, sub: S.ev ? `${esc(S.ev.name)}: ${esc(evWhen())}` : t().subG, body: guestsBody(), main: t().nextG, back: S.choice },
-  when: { q: t().qW, sub: t().subW(t().gN(S.guests)), body: whenBody(), main: t().nextW, back: true },
+  when: { q: t().qW, sub: S.ev ? `${esc(S.ev.name)}: ${esc(evWhen())}` : t().subW, body: whenBody(), main: t().nextW, back: S.choice },
+  time: { q: t().qT, sub: S.date ? t().subT(dateLong(S.date).replace(/^./, c => c.toUpperCase()), t().gN(S.guests)) : '', body: timeBody(), main: t().nextT, back: true },
   details: { q: t().qD, sub: t().subD(esc(name())), body: detailsBody(), main: S.ev ? t().bookEv(S.ev.name) : t().book, back: true },
   done: { done: true, body: doneBody(), main: t().again, back: false },
 }[S.step]);
@@ -447,10 +456,11 @@ function actsInner() {
   if (S.manage) return mActs();
   if (!S.open) return '';
   const st = STEPS(), l = MODE === 'wide' ? ' m-btn--l' : '';
-  const off = S.step === 'when' && !S.time;
+  const off = (S.step === 'time' && !S.time) || (S.step === 'when' && !S.date);
   if (S.step === 'choice') return `<span class="grow"></span><button type="button" class="m-btn${l} main" data-act="main">${st.main}</button>`;
   const back = st.back ? `<button type="button" class="m-btn m-btn--soft${l}" data-act="back">${t().back}</button>` : '';
   const main = `<button type="button" class="m-btn${l} main ${st.done ? 'm-btn--soft' : ''} ${S.busy ? 'is-loading' : ''}" data-act="main" ${off ? 'disabled' : ''} ${S.busy ? 'aria-busy="true"' : ''}>${st.main}</button>`;
+  if (S.step === 'time' && isMsg()) return back; /* a message holds the one action, so the row keeps only Back */
   return back + (MODE === 'wide' ? '<span class="grow"></span>' : '') + main;
 }
 
@@ -474,8 +484,8 @@ function render(anim) {
     mb.dataset.mode = 'wide';
     return;
   }
-  const st = S.manage ? mSt() : S.open ? STEPS() : { q: t().qG, sub: '', body: closedBody() };
-  const nosum = (S.manage && S.ms === 'missing') || (!S.manage && S.step === 'choice');
+  const st = S.manage ? mSt() : S.open ? STEPS() : { q: t().qW, sub: '', body: closedBody() };
+  const nosum = (S.manage && S.ms === 'missing') || (!S.manage && (S.step === 'choice' || (MODE !== 'wide' && (S.step === 'when' || S.step === 'time')))); /* phone and mid: the strip starts on Details (the heads already say guests and day) */
   const cls = (firstPaint ? 'fade-once' : '');
   const stageEl = anim && prevMode === MODE ? $('.stage') : null;
   const patch = !!(stageEl && stageEl.firstElementChild && (!!$('#sum, #strip') === !nosum));
@@ -496,11 +506,12 @@ function render(anim) {
   firstPaint = false; shown = S.step; markWhen();
 }
 
+let fadeSame = false; /* a change inside one step (the message's "see times") cross-fades the whole content like a step */
 function swapStage(stage, html, done) {
   const holder = document.createElement('div'); holder.innerHTML = html;
   const nc = holder.firstElementChild, oc = stage.firstElementChild;
   const a = orderI[shown], b = orderI[S.step];
-  const dir = a != null && b != null && shown !== 'done' ? Math.sign(b - a) : 0;
+  const dir = fadeSame ? 1 : a != null && b != null && shown !== 'done' ? Math.sign(b - a) : 0;
   const side = dir > 0 ? 'go-f' : 'go-b';
   glide(() => {
     const ref = oc.nextSibling;
@@ -563,7 +574,7 @@ function paintWhen() {
     }
     if (tm) {
       const h = timesHTML();
-      if (tm._h !== h) { const first = !tm._shown; tm.innerHTML = h; tm._h = h; if (first && !reduced && !S.waitDay) tm.querySelectorAll('.t-lab,.times').forEach(e => e.classList.add('in-u')); if (tm.querySelector('.times')) tm._shown = true; } // (the times rise in once; a new day's times swap quietly)
+      if (tm._h !== h) { tm.innerHTML = h; tm._h = h; } // (the step cross-fades in; a changed list swaps quietly)
       tm.classList.toggle('wait', S.waitDay);
     }
   });
@@ -574,15 +585,17 @@ function paintWhen() {
 const pushH = step => { if (opts.page) history.pushState({ step }, ''); };
 const toTop = () => { if (!embed) window.scrollTo(0, 0); else { const r = mb.getBoundingClientRect(); if (r.top < 0) window.scrollBy(0, r.top - 16); } };
 function goStep(to) { /* Back: the page's popstate and the box's own Back button both land here */
-  if (S.step === 'done' || !to || to === 'done') { if (S.step !== 'guests' && S.step !== 'done') { S.step = 'guests'; render(true); } return; }
+  if (S.step === 'done' || !to || to === 'done') { if (S.step !== 'when' && S.step !== 'done') { S.step = 'when'; render(true); settleWhen(); } return; }
   if (to === S.step) return;
-  if (to === 'when') { S.step = 'when'; S.note = ''; render(true); settleWhen(); } else { S.step = to; S.note = ''; render(true); }
+  S.step = to; S.note = ''; render(true);
+  if (to === 'when') settleWhen();
 }
 function setStep(step, push, anim = true) {
   if (S.step === step) return;
   S.step = step; S.note = ''; S.errs = {};
   if (push) pushH(step);
   render(anim);
+  if (step === 'when') settleWhen();
   if (step === 'details' && LIVE) preCheck();
   if (step === 'details') { const f = $('[data-f=first]'); if (f && MODE === 'wide') f.focus({ preventScroll: true }); }
   toTop();
@@ -638,27 +651,26 @@ async function settleDay() {
   if (S.time && !S.times.includes(S.time)) S.time = '';
 }
 
-async function enterWhen(anim = true) {
-  if (S.step !== 'when') { S.step = 'when'; S.note = ''; pushH('when'); render(anim); toTop(); settleWhen(); }
-  else settleWhen();
-}
-
 async function pickDay(d) {
   if (d === S.date && S.step === 'when') return; // (the day already chosen: nothing changes)
   S.date = d; S.time = ''; S.note = '';
-  mb.querySelectorAll('.cal button').forEach(b => { const on = b.dataset.d === d, was = b.classList.contains('on'); b.classList.toggle('on', on); on ? b.setAttribute('aria-pressed', 'true') : b.removeAttribute('aria-pressed'); if (on && !was) settle(b); });
+  mb.querySelectorAll('.cal button').forEach(b => { const on = b.dataset.d === d; b.classList.toggle('on', on); on ? b.setAttribute('aria-pressed', 'true') : b.removeAttribute('aria-pressed'); });
   const cc = $('#calcol'); if (cc) cc._h = calHTML();
   paintChrome(); paintNote();
-  const hadCache = S.dayCache.has(`${S.guests}|${d}`);
-  if (!hadCache) { S.waitDay = true; $('#timecol').classList.add('wait'); }
-  if (MODE !== 'wide') { const st = $('.stage'); window.scrollTo({ top: st.getBoundingClientRect().top + scrollY - 16, behavior: reduced ? 'auto' : 'smooth' }); }
-  await settleDay();
+  await settleDay(); // (the day's times load in the background; they show on the next step)
   if (S.date !== d) return;
-  paintWhen(); paintChrome(); paintNote();
+  paintChrome(); paintNote();
+}
+/* message a / c: "See times {next day}" shows the next free day's times in the same step */
+async function seeDay() {
+  const d = nextFree(); if (!d) return;
+  S.date = d; S.time = ''; S.note = ''; S.times = null; S.waitDay = false;
+  await settleDay(); if (S.date !== d || S.step !== 'time') return;
+  fadeSame = true; try { render(true); } finally { fadeSame = false; }
 }
 function pickTime(x) {
   S.time = x; S.note = '';
-  mb.querySelectorAll('.times button').forEach(b => { const on = b.dataset.t === x, was = b.classList.contains('on'); b.classList.toggle('on', on); on ? b.setAttribute('aria-pressed', 'true') : b.removeAttribute('aria-pressed'); if (on && !was) settle(b); });
+  mb.querySelectorAll('.times button').forEach(b => { const on = b.dataset.t === x; b.classList.toggle('on', on); on ? b.setAttribute('aria-pressed', 'true') : b.removeAttribute('aria-pressed'); });
   const tc = $('#timecol'); if (tc) tc._h = timesHTML();
   paintChrome(); paintNote();
 }
@@ -731,7 +743,7 @@ async function submit() {
   const e = r.error || 'system';
   if (e === 'not_free') {
     S.dayCache.clear(); S.monthCache.clear(); S.time = '';
-    S.step = 'when'; pushH('when'); S.errs = {};
+    S.step = 'time'; pushH('time'); S.errs = {};
     render(true); S.note = t().notFree; paintNote(); await settleWhen({ noSearch: true }); S.note = t().notFree; paintNote(); return;
   }
   let redraw = false; /* field errors and the robot check redraw the form as before; the other notes leave the form alone */
@@ -762,17 +774,20 @@ mb.addEventListener('click', ev => {
     S.guests = Math.min(S.max, Math.max(S.min, S.guests + (a === 'plus' ? 1 : -1)));
     rollNum(S.guests, a === 'plus' ? 1 : -1);
     $('[data-act=minus]').disabled = S.guests <= S.min; $('[data-act=plus]').disabled = S.guests >= S.max;
+    const hp = $('#ghelp'); if (hp) { const h = helpHTML(); if (hp._h !== h) { hp.innerHTML = h; hp._h = h; } } // (the help line swaps quietly)
     S.time = ''; paintChrome(); prefetchMonth();
   }
   else if (a === 'main') {
     if (S.step === 'choice') { pickCard(S.card, true); }
-    else if (S.step === 'guests') enterWhen();
-    else if (S.step === 'when') { if (S.time) setStep('details', true); }
+    else if (S.step === 'when') { if (S.date) setStep('time', true); }
+    else if (S.step === 'time') { if (S.time) setStep('details', true); }
     else if (S.step === 'details') submit();
-    else if (S.step === 'done') { S.ref = ''; S.time = ''; S.note = ''; setStep('guests', true); }
+    else if (S.step === 'done') { S.ref = ''; S.time = ''; S.note = ''; setStep('when', true); }
   }
-  else if (a === 'back') { if (opts.page) history.back(); else goStep(S.step === 'details' ? 'when' : S.step === 'guests' && S.choice ? 'choice' : 'guests'); }
-  else if (a === 'goto') { if (b.dataset.to === 'when') enterWhen(); else setStep('guests', true); }
+  else if (a === 'back') { if (opts.page) history.back(); else goStep(S.step === 'details' ? 'time' : S.step === 'time' ? 'when' : S.step === 'when' && S.choice ? 'choice' : 'when'); }
+  else if (a === 'goto') setStep(b.dataset.to, true);
+  else if (a === 'msg-day') seeDay();
+  else if (a === 'msg-back') setStep('when', true);
   else if (a === 'day') pickDay(b.dataset.d);
   else if (a === 'time') pickTime(b.dataset.t);
   else if (a === 'prev') moveMonth(-1);
@@ -790,7 +805,7 @@ mb.addEventListener('keydown', ev => {
 });
 mb.addEventListener('error', ev => { if (ev.target.classList && ev.target.classList.contains('photo')) { S.photoBad = true; render(false); } }, true);
 if (opts.page) window.addEventListener('popstate', ev => goStep(ev.state && ev.state.step));
-const onMode = () => { if (S.state === 'page' || S.state === 'nope' || S.state === 'fail') { if (modeNow() !== MODE) { render(false); if (S.step === 'when') paintWhen(); } } };
+const onMode = () => { if (S.state === 'page' || S.state === 'nope' || S.state === 'fail') { if (modeNow() !== MODE) { render(false); if (S.step === 'when' || S.step === 'time') paintWhen(); } } };
 if (embed) { if (window.ResizeObserver) new ResizeObserver(onMode).observe(mb); } else window.addEventListener('resize', onMode);
 /* the iframe tells the page around it how tall it is, so the page can size the frame (listener: embed.js) */
 if (opts.frame && window.ResizeObserver && parent !== window) {
@@ -805,7 +820,7 @@ function pickCard(id, go) { /* the choice step: one row chosen (radio), Next goe
   if (S.card !== c.id) { S.card = c.id; S.ev = c.ev ? c : null; S.monthCache.clear(); S.dayCache.clear(); S.first = null; S.date = ''; S.time = '';
     S.min = Math.max(1, Number(c.min) || 1); S.max = Math.max(S.min, Number(c.max) || S.max); S.guests = Math.min(S.max, Math.max(S.min, S.guests)); S.month = osloToday().slice(0, 7); }
   if (!go) { mb.querySelectorAll('.cho-r').forEach(r => r.setAttribute('aria-checked', String(Number(r.dataset.c) === S.card))); return; }
-  loadFirst().then(() => { setStep('guests', true); loadMonth(S.month); });
+  loadFirst().then(() => setStep('when', true));
 }
 async function loadFirst() { /* the first picture of the chosen card (its next days, and its first day's times) */
   const op = await api('open', { card: S.card }); if (op && op.first) { S.first = op.first; S.guests = Math.min(S.max, Math.max(S.min, Number(op.first.guests) || S.guests)); S.date = op.first.date; S.month = op.first.date.slice(0, 7); S.dayCache.set(`${S.guests}|${S.date}`, op.first.times || []); }
@@ -838,10 +853,10 @@ async function start() {
     S.dayCache.set(`${S.guests}|${S.date}`, op.first.times || []);
   } else { S.date = ''; S.month = osloToday().slice(0, 7); }
   applyAccent(pl.accent);
-  S.state = 'page'; S.step = S.choice ? 'choice' : 'guests';
+  S.state = 'page'; S.step = S.choice ? 'choice' : 'when'; S.waitMonth = !S.choice && S.open;
   if (opts.page) history.replaceState({ step: S.step }, '');
   render(false);
-  if (S.open && !S.choice) loadMonth(S.month); // ready before the guest taps Next
+  if (S.open && !S.choice) settleWhen(); // the calendar is the first thing the guest sees
 }
 
   if (opts.fill) Object.assign(S.form, opts.fill);
