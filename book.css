@@ -1,0 +1,530 @@
+/* Mise hosted booking page. The values below are copied from Mise's locked tokens (renderer/system/tokens.css),
+   components.css and base.css; nothing here is typed by hand. Only Inter and Fraunces are loaded (named 'Mise Inter' / 'Mise Fraunces' so a website's own Inter never clashes). */
+/* One layout for the hosted page AND the website box (embed.js): every rule hangs on .mb[data-mode], never on html/body or the window,
+   so the box can live in a Shadow DOM and switch layout by its own width. */
+@font-face{font-family:'Mise Inter';src:url(/mise-book-test/fonts/Inter-latin.woff2) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Mise Fraunces';src:url(/mise-book-test/fonts/Fraunces-latin.woff2) format('woff2');font-weight:100 900;font-display:swap}
+:root,:host{
+  /* (2026-12-10 TRIAL, the owner liked the email's grey: "maybe this gray can be a palette instead of the cream") surfaces, text,
+     lines and shadows moved to the email's cool grey (slate); the green accent and signals unchanged. Cream backup: scratchpad tokens.before-grey.css */
+  /* ---- 1. Surfaces: steps of light, never borders ------------------------------------------------------- */
+  --c-page:#E9EDF2;      /* the window behind everything (linen) */
+  --c-panel:#F1F4F8;     /* the main panel and pop-ups */
+  --c-inset:#E8EDF3;     /* sunk: fields, tab track, soft buttons, the rail */
+  --c-card:#FFFFFF;      /* raised one step: cards, lists, menus */
+  --c-dim:rgba(15,23,42,.26);  /* behind a pop-up */
+  --c-line:rgba(15,23,42,.08); /* the only divider: between rows, between stats */
+  --c-line-2:rgba(15,23,42,.14);/* ghost button edge, a field's edge when it must show */
+
+  /* ---- 2. Text ------------------------------------------------------------------------------------------ */
+  --c-ink:#0F172A;       /* titles, values, row names            (13.9:1 on panel) */
+  --c-ink-2:#334155;     /* body text, nav items                 (7.5:1) */
+  --c-mute:#64748B;      /* secondary lines, labels              (4.7:1 — the lightest text that carries meaning) */
+  --c-faint:#94A3B8;     /* placeholders, axis numbers, off items only — never meaning */
+
+  /* ---- 3. Fill (the one dark): tooltip, toast (main buttons and chosen rows: section 4, MAIN and CHOSEN) ------ */
+  --c-fill-hover:#334155; --c-inset-hover:#E2E8F0; --c-bad-hover:#933D24; --c-field-hover:#E4E9EF;
+  /* THE HOVER RULE (2026-12-04): 8% Mise green fill (--c-hover) on buttons, chips, cards, tiles and menu rows, on the WHOLE
+     shape; tabs and list rows get no fill, only their word turns Mise green; no edge on hover; over --m-hov-time (280ms) with
+     --e-hover. The parts inside never get a hover of their own; nothing lifts, grows or moves. The main green button only
+     darkens (--c-main-hover). */
+  --c-hover:color-mix(in srgb,var(--c-accent) 8%,var(--c-card));
+  --c-hover-line:color-mix(in srgb,var(--c-accent) 26%,var(--c-card));
+  --m-hov-time:280ms; /* (2026-12-03, the user: still "same", not smooth, after the curve change) measured: every part of a tile fades (fill and the hair lines beside it), the app draws at 120 frames a second and nothing inside jumps, so the time itself was too short for a soft fill over a large card: the calm 280 */
+  --e-hover:cubic-bezier(.4,0,.2,1); /* (2026-12-03, the user: hover "doesn't look smooth") the one hover's curve: a gentle start and end. --e-out put half the change in the first 30 ms, so the fade read as a jump */
+  /* (2026-12-01, the user: "cancel the hover effect on these cards that moves them … maybe a small glow, consistent across
+     the app") a CARD that opens something (a thing's card, a tile, a folder, the add card) never moves on hover: it gets
+     this small soft glow — a green edge and a soft green halo — over the same 200ms */
+  --d-card-rest:inset 0 0 0 1px var(--c-line);
+  --d-hover-glow:inset 0 0 0 1px var(--c-line); /* (2026-12-03, §18.0: a card's hover is the FILL only; its edge stays as at rest, so this equals --d-card-rest) */ /* (the user: "very harsh, too strong — premium apps are smooth": a barely-there green edge and a wide faint halo, the SAME shape as --d-card-rest so the 200ms fade is smooth, never a jump) */
+  --d-ring-line:inset 0 0 0 1px var(--c-line);        /* (2026-12-08) an inner edge: a field or cell at rest */
+  --d-ring-line-2:inset 0 0 0 1px var(--c-line-2);    /* the same, one step stronger */
+  --d-ring-on:inset 0 0 0 1.5px var(--c-a400);        /* the field being typed in */
+  --d-ring-bad:inset 0 0 0 1.5px var(--c-bad);        /* a field that needs fixing */
+  --d-line-top:inset 0 1px 0 var(--c-line);           /* a hairline over a row (a table's first line, a foot) */
+  --d-line-under-on:inset 0 -1.5px 0 var(--c-a400);   /* the accent line under a chosen tab or field */
+  --c-fill:#1E293B;      --c-on-fill:#F1F5F9;   --c-on-fill-2:#CBD5E1;
+
+  /* ---- 4. Accent: olive by default; follows the location's colour when one is set ------------------------ */
+  --c-a50:#E6ECF5; --c-a100:#D2DDEC; --c-a200:#AFC2DC; --c-a300:#86A2C7; --c-a400:#5F80AE; --c-a500:#426495; --c-a600:#314D76; /* (2026-12-10 TRIAL, the owner: "maybe the greens need to become blues since the main theme now is grey blue") a muted slate blue */
+  --c-accent:var(--c-a500); --c-accent-soft:var(--c-a100); --c-accent-ink:var(--c-a600);
+  /* (2026-12-01, the owner: "lock it") ONE RULE, the same in every place:
+     MAIN   = a page's one main action, solid earth green: + New, Add a …, Save, the calculator's =
+     CHOSEN = what is chosen or where you are, soft green with green words: the sidebar row, the desk menu row, the tab, the day
+     A switch or tick that is on is the accent itself. Tooltips and toasts keep the dark fill above. */
+  --c-main:var(--c-accent); --c-main-hover:var(--c-a600); --c-on-main:#FFFFFF;
+  --c-chosen:var(--c-accent-soft); --c-chosen-ink:var(--c-accent-ink); --c-chosen-ic:var(--c-accent);
+
+  /* ---- 5. Signals: the only colours that mean something ----------------------------------------------- */
+  --c-bad:#C45B3B;  --c-bad-soft:#F2DCCF;  --c-bad-ink:#A3462A;   /* needs you, late, lost, delete */
+  --c-warn:#B9802A; --c-warn-soft:#F1E4C8; --c-warn-ink:#87601F;  /* soon, expiring, check */
+  --c-good:#5D7146; --c-good-soft:#DFE6D1; --c-good-ink:#4A5B37;  /* in order, done, back */
+
+  /* ---- 6. Charts: amounts use the accent scale; categories use these five, in this order --------------- */
+  --c-ch-1:#426495; --c-ch-2:#C45B3B; --c-ch-3:#B9802A; --c-ch-4:#5E7A80; --c-ch-5:#8A6472;
+
+  /* ---- 7. Type ----------------------------------------------------------------------------------------- */
+  --f-display:'Mise Inter',system-ui,sans-serif;  /* titles and numbers */
+  --f-text:'Mise Inter',system-ui,sans-serif;       /* everything else */
+  --f-title:'Mise Fraunces','Iowan Old Style',Georgia,serif; /* (system sheet P2, 2026-12-03) the ONLY serif, in three slots: page title, pop-up title, figure row. Applied ONLY by the named selectors in display.css (+ --t-title for page titles); the --t-num-* and --t-title-s tokens stay Inter. Never in rows, dates, cells, percentages or box headings. */
+  /* name            size / line / weight / tracking */
+  --t-num-xl: 300 40px/1.05 var(--f-text);  --tr-num-xl:-.035em;  /* one hero number per page at most */
+  --t-num-l:  300 34px/1.05 var(--f-text);  --tr-num-l:-.03em;    /* stat cards */
+  --t-num-m:  300 26px/1.1  var(--f-text);  --tr-num-m:-.025em;   /* pop-up stats, phone stats */
+  --t-title:  400 30px/1.15 var(--f-title);  --tr-title:-.02em;   /* page title */
+  --t-title-s:500 20px/1.25 var(--f-text);  --tr-title-s:-.015em; /* pop-up title, sticky page title */
+  --t-box-head:400 19px/1.2 var(--f-title);                           /* Settings box heading: the page title's face, one step down */
+  --t-head:   600 14.5px/1.3 var(--f-text);    --tr-head:-.01em;     /* card and section heading */
+  --t-body:   450 13.5px/1.5 var(--f-text);    --tr-body:-.003em;    /* all running text */
+  --t-strong: 600 13.5px/1.5 var(--f-text);                          /* row names, field labels' values */
+  --t-small:  450 12.5px/1.45 var(--f-text);                         /* second lines, meta */
+  --t-label:  500 12px/1.4 var(--f-text);                            /* column heads, group labels, field labels */
+  --t-micro:  600 11px/1.3 var(--f-text);                            /* counts in tabs, chart axis, kbd */
+
+  /* ---- 8. Space: only these ----------------------------------------------------------------------------- */
+  --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px; --s-5:20px; --s-6:24px; --s-8:32px; --s-12:48px;
+  /* ROOM (2026-12-01, the owner: "make a system for your paddings"): every gap and padding in Mise is one of these jobs,
+     by name — never a number typed by hand. (The room rule of 2026-11-11: 24 inside, 16 between, 8 tight, 32 under the head.) */
+  --room-in:var(--s-6);         /* 24 · inside every card, tile, pop-up, side panel and list menu — the same on all four sides */
+  --room-between:var(--s-4);    /* 16 · between fields, between blocks in a card, between cards and tiles */
+  --room-tight:var(--s-2);      /* 8  · title → its line, label → its control, controls side by side */
+  --room-head:var(--s-8);       /* 32 · a page's head (title + line) → its first content */
+  --room-section:var(--s-6);    /* 24 · between a page's sections (tabs → list, list → History) */
+  --room-list:var(--s-2);       /* 8  · a list card's own edge; its rows add 16, so their text sits on the 24 line */
+  --room-row-y:var(--s-3);      /* 12 · above and below the text inside a row */
+  --room-row-x:var(--s-4);      /* 16 · left and right inside a row (8 + 16 = the 24 line) */
+  --room-field-x:var(--s-3);    /* 12 · left and right inside a field, before the text */
+  --room-field-y:10px;          /* 10 · above the text inside a long text field */
+  --lh-field:calc(var(--h-ctl-l) - 2 * var(--room-field-y)); /* 20 · (system sheet §17, P9) the ONE line height inside every field: 10 + 20 + 10 = a 40 one-line field; a long text field starts its first line at the same place */
+
+  /* ---- 9. Corners: only these. Inner corner = outer corner − the gap between them ----------------------- */
+  --r-xs:6px;   /* checkbox, kbd, heat square, tooltip */
+  --r-s:8px;    /* small button, menu row, chip-in-field, tag / pill with text (2026-12-03) */
+  --r-m:10px;   /* button, field, icon tile, tab, list-row hover */
+  --r-l:14px;   /* menu, photo inside a card, inner card, toast */
+  --r-xl:18px;  /* card, list, phone sheet inner */
+  --r-2xl:22px; /* pop-up, main panel, phone sheet */
+  --r-full:999px; /* only what is round by nature: avatars, count badges, dots, ticks, switches, progress bars, the round + (2026-12-03: text pills are --r-s like every other shape with text) */
+  --corner-shape:superellipse(1.6); /* smooth (Apple-style) corners where the engine has them; plain radius elsewhere */
+
+  /* ---- 10. Depth: three levels, nothing in between ------------------------------------------------------ */
+  --d-0:none;                                                                                 /* everything on the page */
+  --d-1:0 0 0 1px rgba(15,23,42,.05),0 1px 2px rgba(15,23,42,.06),0 12px 32px -8px rgba(15,23,42,.22);   /* menus, drop-downs, tooltips, toast */
+  --d-2:0 0 0 1px rgba(15,23,42,.05),0 2px 6px rgba(15,23,42,.06),0 32px 80px -20px rgba(15,23,42,.42);  /* pop-ups */
+  --d-tab:0 1px 2px rgba(15,23,42,.08);                                                        /* the chosen tab's chip only */
+  --focus:0 0 0 2px var(--c-panel),0 0 0 4px var(--c-a400);                                  /* keyboard focus, everywhere */
+
+  /* ---- 11. Motion -------------------------------------------------------------------------------------- */
+  --m-fast:150ms;   /* press, tick a box, switch, things leaving, toast out */
+  --m-base:200ms;   /* menus, tabs, toasts in, fades, pop-up close */
+  --m-calm:280ms;   /* pop-ups open, height glides, row folds and moves, page reveal (2026-12-04: was --m-slow 320; the one timing set, motion-spec 1) */
+  --m-moment:500ms; /* (2026-12-06, lead) the first landing's welcome pop: first-landing.js ONLY, nothing else may use it */
+  --m-stagger:80ms; /* (2026-12-06, lead) the delay between the Dashboard boxes rising in the first landing: first-landing.js ONLY */
+  --m-draw:640ms;   /* the success tick, numbers counting up */
+  --e-out:cubic-bezier(.2,.8,.2,1);   /* things arriving */
+  --e-in:cubic-bezier(.4,0,1,1);      /* things leaving (at 0.6 × the arriving time) */
+  --e-move:cubic-bezier(.4,0,.2,1);   /* things moving from A to B (the tab chip, a row reordering) */
+
+  /* ---- 12. Sizes ---------------------------------------------------------------------------------------- */
+  --h-ctl:34px;  --h-ctl-s:28px; --h-ctl-l:40px;   /* buttons and fields */
+  --h-row:52px;  --h-row-s:40px;                   /* list rows: two-line / one-line */
+  --h-empty:232px;                                 /* an empty state: one fixed height on every page (system sheet P1) */
+  --i-s:14px; --i-m:16px; --i-l:20px;              /* icons: in text / in controls / in tiles */
+  --w-side:232px; --w-pop-s:440px; --w-pop-m:600px; --w-pop-l:780px; --w-menu:236px;
+  --w-rail:370px; /* (2026-12-09, the owner: the Dashboard's right column, Needs you + Coming up, 40 wider than the 330 it was: the two icons at a Needs you row's end need the room) */
+  --w-na:calc(2 * var(--h-ctl-s) + var(--s-1)); /* (2026-12-09) the fixed column at the end of a Needs you row: Hide + Handled, two 28 buttons and a 4 gap; it is always kept, so no text ever moves or is covered */
+}
+
+/* ---- phone (Capacitor, under 600px wide): bigger text and touch, same everything else ----------------------- */
+/* (the box's own width decides, not the window: JS sets data-mode=phone at 600 and under) */
+.mb[data-mode=phone]{
+  --t-title:400 27px/1.15 var(--f-title); --t-body:450 15px/1.45 var(--f-text); --t-strong:600 15px/1.45 var(--f-text);
+  --t-small:450 13px/1.4 var(--f-text); --t-num-l:300 28px/1.05 var(--f-text);
+  --h-ctl:44px; --h-ctl-s:36px; --h-row:60px; --h-row-s:48px; --s-page:16px;
+}
+@media (prefers-reduced-motion:reduce){:root,:host{--m-hov-time:0ms;--m-fast:0ms;--m-base:1ms;--m-calm:1ms;--m-draw:0ms;--m-moment:0ms;--m-stagger:0ms}}
+
+/* two tokens the design spec adds (OB4 decided 3); the lead adds them to the token file */
+:root,:host{--t-title-m:400 24px/1.15 var(--f-title);--fs-field:16px}
+
+*{box-sizing:border-box;margin:0}
+body{background:var(--c-page)}
+/* .mb = what body was: the surface everything sits on. all:initial so nothing inherited from a website (font, colour, size) gets in */
+.mb{all:initial;display:block;box-sizing:border-box;background:var(--c-page);color:var(--c-ink);font:var(--t-body);letter-spacing:var(--tr-body);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+::selection{background:var(--c-a100)}
+svg.m-i{width:var(--i-m);height:var(--i-m);fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+@supports (corner-shape:squircle){.m-btn,.m-ibtn,.m-input,.m-note{corner-shape:var(--corner-shape)}}
+.m-btn{height:var(--h-ctl);display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 14px;border-radius:var(--r-m);font:var(--t-strong);font-size:13.5px;background:var(--c-main);color:var(--c-on-main);white-space:nowrap;border:0;cursor:default;transition:background-color var(--m-hov-time) var(--e-hover)}
+.m-btn--soft{background:var(--c-inset);color:var(--c-ink)}
+.m-btn--ghost{background:transparent;color:var(--c-ink-2);box-shadow:inset 0 0 0 1px var(--c-line-2)}
+.m-btn--danger{background:var(--c-bad-ink);color:#fff}
+.m-btn--quiet{background:transparent;color:var(--c-ink-2);padding:0 10px}
+.m-btn--s{height:var(--h-ctl-s);padding:0 11px;font-size:12.5px;border-radius:var(--r-s)}
+.m-btn--l{height:var(--h-ctl-l);padding:0 18px;font-size:14px}
+.m-btn--wide{width:100%}
+.m-btn.is-off,.m-btn:disabled{opacity:.42}
+.m-btn.is-loading{color:transparent;position:relative}
+.m-btn.is-loading::after{content:'';position:absolute;width:14px;height:14px;border-radius:50%;border:1.8px solid var(--c-on-fill);border-right-color:transparent;animation:m-spin .7s linear infinite}
+.m-btn--soft.is-loading::after,.m-btn--ghost.is-loading::after,.m-btn--quiet.is-loading::after{border-color:var(--c-ink);border-right-color:transparent}
+.m-ibtn{width:var(--h-ctl);height:var(--h-ctl);border-radius:var(--r-m);background:var(--c-inset);display:inline-grid;place-items:center;color:var(--c-ink-2);position:relative;border:0;transition:background-color var(--m-hov-time) var(--e-hover)}
+.m-ibtn--quiet{background:transparent}
+.m-ibtn--s{width:var(--h-ctl-s);height:var(--h-ctl-s);border-radius:var(--r-s)}
+.m-field{display:flex;flex-direction:column;gap:var(--s-2)}
+.m-label{font:var(--t-label);color:var(--c-ink-2);font-weight:600}.m-label small{font-weight:500;color:var(--c-faint);font-size:12px}
+.m-input{height:var(--h-ctl-l);border-radius:var(--r-m);background:var(--c-inset);display:flex;align-items:center;gap:var(--s-2);padding:0 var(--s-3);color:var(--c-ink);border:0;font:var(--t-body);transition:background var(--m-hov-time),box-shadow var(--m-hov-time)}
+.m-input.is-empty{color:var(--c-faint)}
+.m-input.is-focus{background:var(--c-card);box-shadow:inset 0 0 0 1.5px var(--c-a400)}
+.m-input.is-error{background:var(--c-card);box-shadow:inset 0 0 0 1.5px var(--c-bad)}
+.m-input.is-off{opacity:.5}
+.m-input .end{margin-left:auto;color:var(--c-mute)}
+.m-input--area{height:88px;align-items:flex-start;padding-top:10px}
+.m-help{font:var(--t-small);color:var(--c-mute)}.m-help--bad{color:var(--c-bad-ink)}
+.m-note{display:flex;align-items:flex-start;gap:var(--s-3);padding:var(--s-3) var(--s-4);border-radius:var(--r-l);background:var(--c-inset);font:var(--t-body)}
+.m-note b{font-weight:600}.m-note .m-acts{margin-left:auto;align-self:center}
+.m-note svg{margin-top:2px}
+.m-note--bad{background:var(--c-bad-soft);color:var(--c-bad-ink)}.m-note--warn{background:var(--c-warn-soft);color:var(--c-warn-ink)}.m-note--good{background:var(--c-good-soft);color:var(--c-good-ink)}
+
+/* ================= the page (design-spec.md, "Hosted booking page (phase 4, OB4)") ================= */
+html{height:100%;-webkit-text-size-adjust:100%}
+body{min-height:100%}
+svg.m-i{width:var(--i-m);height:var(--i-m)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}
+a{color:inherit}
+:focus{outline:none}
+:focus-visible{box-shadow:var(--focus);border-radius:var(--r-s)}
+.tnum{font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+/* the robot check: no height unless Cloudflare asks the guest for one click */
+.ts{display:flex;justify-content:center}
+.ts:not(:empty) > *{margin-top:var(--s-4)}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;opacity:0}
+
+/* shared pieces */
+.name{font:var(--t-title);letter-spacing:var(--tr-title);color:var(--c-ink);text-wrap:balance}
+.addr{font:var(--t-body);color:var(--c-mute)}
+.nb{white-space:nowrap}
+.tel{display:inline-flex;align-items:center;gap:var(--s-2);font:var(--t-body);color:var(--c-accent-ink);font-weight:500;text-decoration:none;white-space:nowrap}
+.tel svg{width:var(--i-s);height:var(--i-s)}
+.photo{display:block;width:100%;object-fit:cover;border-radius:var(--r-l);background:var(--c-inset)}
+.lang{display:inline-flex;align-items:center;gap:var(--s-2);height:var(--h-ctl-s);padding:0 var(--s-3);border-radius:var(--r-s);font:var(--t-strong);font-size:12.5px;color:var(--c-ink-2);background:var(--c-inset);transition:background-color var(--m-hov-time) var(--e-hover);white-space:nowrap}
+.lang:hover{background:var(--c-hover)}
+.lang svg{width:var(--i-s);height:var(--i-s)}
+
+.q{font:var(--t-title-s);letter-spacing:var(--tr-title-s);color:var(--c-ink)}
+.q-sub{font:var(--t-body);color:var(--c-mute);margin-top:var(--room-tight);text-wrap:balance}
+.q,.addr,.ref-help,.m-help,.big,.consent{text-wrap:pretty}
+.q{text-wrap:balance}
+.m-btn:disabled,.m-btn.is-off{pointer-events:none}
+
+/* the guests stepper */
+.stp{display:inline-flex;align-items:center;height:var(--s-12);border-radius:var(--r-m);background:var(--c-inset)}
+.stp button{width:var(--s-12);height:100%;display:grid;place-items:center;color:var(--c-ink-2);border-radius:var(--r-m);transition:background-color var(--m-hov-time) var(--e-hover)}
+.stp button:hover:not(:disabled){background:var(--c-hover)}
+.stp button:disabled{color:var(--c-faint)}
+.stp b{min-width:calc(3 * var(--s-12));text-align:center;font:var(--t-strong);font-size:15px;font-variant-numeric:tabular-nums;color:var(--c-ink)}
+.stp svg{width:var(--i-m);height:var(--i-m)}
+
+/* calendar */
+.cal-h{display:flex;align-items:center;justify-content:space-between;height:var(--h-ctl)}
+.cal-h b{font:var(--t-head);letter-spacing:var(--tr-head)}
+.cal-h .arr{display:flex;gap:var(--s-1)}
+.cal-h .m-ibtn:disabled{color:var(--c-faint)}
+.cal-h .m-ibtn--quiet:hover:not(:disabled){background:var(--c-hover)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin-top:var(--room-tight)}
+.cal i{font-style:normal;font:var(--t-label);color:var(--c-mute);text-align:center;line-height:20px}
+.cal button{height:var(--h-ctl-l);display:grid;place-items:center;border-radius:var(--r-m);font:var(--t-body);font-weight:500;color:var(--c-ink);font-variant-numeric:tabular-nums;position:relative;transition:background-color var(--m-hov-time) var(--e-hover)}
+.cal button:hover:not(:disabled){background:var(--c-hover)}
+.cal button:disabled{color:var(--c-faint);font-weight:450}
+.cal button.today::after{content:'';position:absolute;bottom:5px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--c-accent)}
+.cal button.on,.cal button.on:hover{background:var(--c-chosen);color:var(--c-chosen-ink);font-weight:600}
+.wait{opacity:.4;transition:opacity var(--m-base) var(--e-out)}
+.when > div{transition:opacity var(--m-base) var(--e-out)}
+.noday{margin-top:var(--room-tight);font:var(--t-small);color:var(--c-mute)}
+.noday button{color:var(--c-accent-ink);font-weight:600;text-decoration:underline;text-decoration-color:var(--c-a200);text-underline-offset:3px;border-radius:var(--r-xs)}
+
+/* times */
+.t-lab{font:var(--t-label);color:var(--c-mute);height:20px;display:flex;align-items:center}
+.times{display:grid;gap:var(--room-tight);margin-top:var(--room-tight);grid-template-columns:repeat(4,minmax(0,1fr))}
+.times button{height:var(--h-ctl);border-radius:var(--r-m);background:var(--c-inset);font:var(--t-body);font-weight:500;color:var(--c-ink);font-variant-numeric:tabular-nums;transition:background-color var(--m-hov-time) var(--e-hover)}
+.times button:hover{background:var(--c-hover)}
+.times button.on,.times button.on:hover{background:var(--c-chosen);color:var(--c-chosen-ink);font-weight:600;box-shadow:var(--d-ring-on)}
+.no-times{grid-column:1/-1;font:var(--t-body);color:var(--c-mute);padding-top:var(--room-tight)}
+
+/* form */
+.form{display:grid;grid-template-columns:1fr 1fr;gap:var(--room-between)}
+.form .w{grid-column:1/-1}
+.m-field{min-width:0}
+.m-input{width:100%;font-family:inherit;letter-spacing:var(--tr-body);appearance:none;-webkit-appearance:none;min-width:0}
+.m-input::placeholder{color:var(--c-faint)}
+.m-input:hover{background:var(--c-field-hover)}
+.m-input:focus{background:var(--c-card);box-shadow:var(--d-ring-on)}
+.m-input.is-error,.m-input.is-error:focus{background:var(--c-card);box-shadow:var(--d-ring-bad)}
+textarea.m-input{resize:none;display:block;padding:var(--room-field-y) var(--room-field-x);line-height:var(--lh-field)}
+.ph{display:grid;grid-template-columns:calc(var(--s-12) + var(--s-6)) minmax(0,1fr);gap:var(--room-tight)}
+.consent{font:var(--t-small);color:var(--c-mute)}
+.consent a,.foot-line a,.big a{color:var(--c-accent-ink);text-decoration:underline;text-decoration-color:var(--c-a200);text-underline-offset:3px}
+
+/* done */
+.tick{width:var(--s-12);height:var(--s-12);border-radius:50%;box-shadow:inset 0 0 0 2px var(--c-accent);display:grid;place-items:center;color:var(--c-accent)}
+.tick svg{width:var(--i-l);height:var(--i-l);stroke-width:2.2}
+.tick path{stroke-dasharray:24;stroke-dashoffset:24;animation:draw var(--m-draw) var(--e-out) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.ref-l,.box-l{font:var(--t-label);color:var(--c-ink-2)} /* text on --c-inset is --c-ink-2 (AA) */
+.ref{font:var(--t-num-m);letter-spacing:.06em;font-variant-numeric:tabular-nums;color:var(--c-ink);margin-top:var(--room-tight)}
+.ref-box{background:var(--c-inset);border-radius:var(--r-l);padding:var(--room-in)} /* every grey box: 24 on all four sides */
+.ref-help{font:var(--t-small);color:var(--c-ink-2);margin-top:var(--room-tight);text-wrap:balance}
+/* OB7 change-or-cancel page: one grey box (Referanse, code, line; hairline; Din melding in quotes), the stack, the small help line */
+.box-sep{height:1px;background:var(--c-line-2);margin:var(--room-between) 0}
+.box-t{font:var(--t-body);color:var(--c-ink);margin-top:var(--room-tight);text-wrap:pretty}
+.stack{display:flex;flex-direction:column;gap:var(--room-between);align-items:stretch}
+.help{font:var(--t-small);color:var(--c-mute);text-wrap:pretty}
+.conf{margin-top:var(--room-tight)}
+.m-btn:hover:not(:disabled):not(.is-loading){background:var(--c-main-hover)}
+.m-btn--soft:hover:not(:disabled):not(.is-loading){background:var(--c-hover)}
+.m-btn--danger:hover:not(:disabled):not(.is-loading){background:var(--c-bad-hover)}
+
+/* the more-guests line */
+.big{display:flex;gap:var(--s-3);align-items:flex-start;padding:var(--s-3) var(--s-4);border-radius:var(--r-l);background:var(--c-inset);font:var(--t-body);color:var(--c-ink-2)}
+.big svg{flex:none;margin-top:2px;color:var(--c-mute)}
+.big b{font-weight:600;color:var(--c-ink)}
+
+.foot-line{font:var(--t-small);color:var(--c-mute);text-align:center}
+.foot-line .dot{margin:0 var(--s-2);color:var(--c-faint)}
+
+/* the calm states (no such page, not open, could not load) */
+.calm{max-width:var(--w-pop-s);margin:0 auto;text-align:center;display:flex;flex-direction:column;align-items:center;gap:var(--room-tight);padding:var(--s-8) var(--s-6)}
+.calm .q{text-wrap:balance}
+.calm .m-btn{margin-top:var(--room-between)}
+.closed-c{display:flex;flex-direction:column;gap:var(--room-between);align-items:flex-start}
+
+/* summary: a value that can be reopened */
+.sv{font:inherit;color:inherit;text-align:inherit;white-space:nowrap;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:3px;transition:text-decoration-color var(--m-hov-time) var(--e-hover);max-width:100%;overflow:hidden;text-overflow:ellipsis;display:block}
+.sv:hover{text-decoration-color:var(--c-line-2)}
+
+/* motion: card fades in once, a step fades out fast and in at base, a value fades in */
+.fade-once{animation:fin var(--m-base) var(--e-out) both}
+.step-in{animation:fin var(--m-base) var(--e-out) both}
+.val-in{animation:fin var(--m-base) var(--e-out) both}
+@keyframes fin{from{opacity:0}to{opacity:1}}
+
+/* ================= WIDE (1018 and up) ================= */
+.mb[data-mode=wide]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--room-section);min-height:100vh;padding:var(--s-12) var(--s-6)}
+.mb[data-mode=wide] .lang-l{position:absolute;top:var(--s-6);right:var(--s-6)}
+.mb[data-mode=wide] .bk{display:grid;grid-template-columns:var(--w-rail) var(--w-pop-m);height:calc(2 * var(--h-empty) + var(--s-12) + var(--s-2));background:var(--c-card);border-radius:var(--r-2xl);box-shadow:var(--d-card-rest);overflow:hidden;corner-shape:var(--corner-shape)}
+.mb[data-mode=wide] .side{background:var(--c-panel);padding:var(--s-8);display:flex;flex-direction:column;box-shadow:inset -1px 0 0 var(--c-line);min-width:0}
+.mb[data-mode=wide] .side .photo{aspect-ratio:16/9;margin-bottom:var(--room-section);flex:none}
+.mb[data-mode=wide] .side .addr{margin-top:var(--room-tight)}
+.mb[data-mode=wide] .side .tel{margin-top:var(--s-1);align-self:flex-start}
+.mb[data-mode=wide] .sum{margin-top:auto;padding-top:var(--room-section)}
+.sum-l{font:var(--t-label);color:var(--c-mute);padding-bottom:var(--room-tight)}
+.sum-r{display:flex;align-items:center;justify-content:space-between;gap:var(--s-4);height:var(--h-row-s);box-shadow:var(--d-line-top)}
+.sum-r span{font:var(--t-small);color:var(--c-ink-2)}
+.sum-r b{font:var(--t-strong);color:var(--c-ink);white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.sum-r b.none{color:var(--c-faint);font-weight:450}
+.mb[data-mode=wide] .stage{padding:var(--s-8);display:flex;flex-direction:column;min-width:0;position:relative}
+.mb[data-mode=wide] .content{margin-top:var(--room-section);flex:1;min-height:0;margin-bottom:var(--room-section)}
+.acts{display:flex;align-items:center;gap:var(--room-tight)}
+.acts .grow{flex:1}
+.mb[data-mode=wide] .when{display:grid;grid-template-columns:calc(7 * var(--h-ctl-l)) minmax(0,1fr);gap:var(--s-8);height:100%}
+.mb[data-mode=wide] .when > div{display:flex;flex-direction:column;min-height:0}
+.mb[data-mode=wide] .when .cal{flex:1;grid-template-rows:20px;grid-auto-rows:1fr;align-items:center}
+.mb[data-mode=wide] .when .times{grid-auto-rows:var(--h-ctl-s);align-content:start} /* (2026-12-11) times keep their height; a short list never stretches to fill the column */
+.mb[data-mode=wide] .when .times button{height:var(--h-ctl-s)}
+.mb[data-mode=wide] .guests-c{display:flex;flex-direction:column;gap:var(--room-between);align-items:flex-start}
+.guests-c .m-help{margin-top:calc(-1 * var(--s-2))}
+.done-c{display:flex;flex-direction:column;align-items:flex-start}
+.done-c .q{margin-top:var(--room-between)}
+.done-c > .ref-box{margin-top:var(--room-section);align-self:stretch}
+.done-c .stack{margin-top:var(--room-section);align-self:stretch}
+.mb[data-mode=wide] .note-o{position:absolute;left:var(--s-8);right:var(--s-8);bottom:calc(var(--s-8) + var(--h-ctl-l) + var(--room-between))}
+.mb[data-mode=wide] .phone-only,.mb[data-mode=wide] .bar-wrap{display:none}
+.mb[data-mode=wide] .strip,.mb[data-mode=wide] .head{display:none}
+
+/* ================= PHONE and MID (1017 and down) ================= */
+.mb[data-mode=phone],.mb[data-mode=mid]{min-height:100vh}
+.mb[data-mode=phone]{background:var(--c-card)}
+.page{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding-bottom:calc(var(--s-3) + var(--h-ctl) + var(--s-6) + env(safe-area-inset-bottom))}
+.mb[data-mode=mid] .page{max-width:calc(var(--w-rail) + var(--w-pop-m));margin:var(--s-6) auto;min-height:0;background:var(--c-card);border-radius:var(--r-2xl);box-shadow:var(--d-card-rest);padding-bottom:0;overflow:hidden;corner-shape:var(--corner-shape)}
+.scroll{flex:1;padding:var(--s-4) var(--s-4) 0;display:flex;flex-direction:column}
+.mb[data-mode=mid] .scroll{padding:var(--s-8) var(--s-8) 0}
+.scroll > *{flex:none}
+.scroll > .foot-line{margin-top:auto;padding-bottom:var(--s-4)}
+.scroll > .stage + .foot-line{padding-top:var(--s-8)}
+.head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:var(--s-3);align-items:center}
+.head .photo{width:calc(var(--s-12) + var(--s-2));height:calc(var(--s-12) + var(--s-2));grid-row:1/3}
+.head .name{font:var(--t-title-m);letter-spacing:var(--tr-title);align-self:center}
+.head .lang{align-self:center}
+.head .meta{grid-column:2/-1;align-self:start;margin-top:var(--s-1)}
+.head .addr{font:var(--t-small);color:var(--c-mute)}
+.head .tel{font:var(--t-small);font-weight:500;margin-top:2px}
+.head.bare{grid-template-columns:minmax(0,1fr) auto}
+.head.bare .meta{grid-column:1/-1}
+.strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:var(--room-between);background:var(--c-inset);border-radius:var(--r-l)}
+.strip > div{padding:var(--s-3);min-width:0}
+.strip > div + div{box-shadow:inset 1px 0 0 var(--c-line-2)}
+.strip span{display:block;font:var(--t-label);color:var(--c-ink-2)}
+.strip b{display:block;font:var(--t-strong);color:var(--c-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.strip b.none{color:var(--c-faint);font-weight:450}
+.mb[data-mode=phone] .stage,.mb[data-mode=mid] .stage{margin-top:var(--room-section)}
+.mb[data-mode=phone] .content,.mb[data-mode=mid] .content{margin-top:var(--room-between)}
+.mb[data-mode=phone] .times button,.mb[data-mode=phone] .cal button{height:var(--h-ctl)}
+.mb[data-mode=phone] .when > div + div,.mb[data-mode=mid] .when > div + div{margin-top:var(--room-section)}
+.mb[data-mode=phone] .guests-c,.mb[data-mode=mid] .guests-c{display:flex;flex-direction:column;gap:var(--room-between)}
+.mb[data-mode=phone] .stp{height:var(--h-ctl);justify-content:space-between;width:100%}
+.mb[data-mode=phone] .stp button{width:calc(var(--h-ctl) + var(--s-4))}
+.mb[data-mode=phone] .form{gap:var(--room-between) var(--s-3)}
+.mb[data-mode=phone] .m-input{height:var(--h-ctl);font-size:var(--fs-field)}
+.mb[data-mode=phone] textarea.m-input{height:88px}
+.mb[data-mode=phone] .form .p-w{grid-column:1/-1}
+.bar{display:flex;gap:var(--room-tight);padding:var(--s-3) var(--s-4) calc(var(--s-6) + env(safe-area-inset-bottom));background:var(--c-card);box-shadow:var(--d-line-top)}
+.bar .main{flex:1}
+.mb[data-mode=phone] .bar{position:fixed;left:0;right:0;bottom:0;z-index:2}
+.mb[data-mode=phone] .bar .m-btn{height:var(--h-ctl);font-size:15px}
+.mb[data-mode=mid] .bar{padding:var(--s-6) var(--s-8) var(--s-8);box-shadow:none}
+.mb[data-mode=mid] .bar .main{flex:none;margin-left:auto}
+/* (2026-12-11) mid width: the language button sits in the head, as on the phone (it used to touch the card's top edge) */
+/* (mid uses the phone head: photo, name, language button on the right) */
+.mb[data-mode=mid] .form{gap:var(--room-between)}
+.mb[data-mode=mid] .times{grid-template-columns:repeat(6,minmax(0,1fr))}
+.mb[data-mode=phone] .lang-l{display:none}
+.note-i{margin-top:var(--room-between)}
+.mb[data-mode=wide] .note-i{display:none}
+.mb[data-mode=phone] .note-o,.mb[data-mode=mid] .note-o{display:none}
+
+.mb[data-mode=wide] .wstage > div:first-child{flex:1;display:flex;flex-direction:column;min-height:0}
+.m-field{position:relative}
+.herr{position:absolute;top:calc(100% + 1px);left:0;line-height:14px;white-space:nowrap}
+.mb[data-mode=wide] .mbi{display:flex;flex-direction:column;align-items:center;gap:var(--room-section)}
+.mb[data-mode=mid] .stp{height:var(--h-ctl);justify-content:space-between;width:100%}
+.mb[data-mode=mid] .stp button{width:calc(var(--h-ctl) + var(--s-4))}
+
+/* ================= the website box and the iframe (embed.js, ?embed=1): the same layout, without the page around it ================= */
+.mise-embed body{background:transparent}
+.mb[data-embed][data-mode]{display:block;min-height:0;padding:0;background:none}
+.mb[data-embed] .page{min-height:0}
+.mb[data-embed][data-mode=wide] .bk{width:100%;max-width:calc(var(--w-rail) + var(--w-pop-m))}
+.mb[data-embed][data-mode=mid] .page{margin:0 auto}
+.mb[data-embed][data-mode=phone] .page{padding-bottom:0;background:var(--c-card);border-radius:var(--r-2xl);box-shadow:var(--d-card-rest);overflow:hidden;corner-shape:var(--corner-shape)}
+.mb[data-embed][data-mode=phone] .bar{position:static}
+
+/* Booking page motion pass (motion designer, 2026-12-11).
+   HOW THE BUILDER HOOKS IT UP: paste this whole file at the END of book.css (it must come after the existing rules, it overrides
+   a few of them on purpose). Then follow motion/book.motion.md for the JS. Nothing here changes a colour, a radius, a size or a word.
+   Timings used: fast 150, base 200, calm 280, draw 640, stagger 80 (all existing tokens). Easings: --e-out arriving, --e-in leaving,
+   --e-move moving. Three small tokens are new (press, pop, spin), defined right here; move them into the token block if you prefer.
+   Only transform and opacity move. The three exceptions that cannot be done with them: the card HEIGHT glides on phone/mid
+   (JS, Web Animations, motion/book.motion.js "glide"), and colours fade on hover/selection exactly as the page already did. */
+
+:root,:host{
+  --m-press:.97;   /* a pressed button scales to this and back */
+  --m-pop:.92;     /* a thing arriving (tick ring, a chosen day or time) starts at this scale */
+  --m-spin:700ms;  /* one turn of the Book button's spinner */
+}
+@media (prefers-reduced-motion:reduce){:root,:host{--m-press:1;--m-pop:1;--m-spin:1000ms}}
+
+/* (builder fix) every arriving animation uses fill-mode `backwards`, not `both`: a transform animation held with `forwards` keeps the element a containing block,
+   which made the fixed phone button bar stick to the bottom of the page instead of the screen. The end state is the natural state, so nothing is lost. */
+/* ---------- keyframes (the old `fin` stays; spin was missing in book.css, so the spinner never turned) ---------- */
+@keyframes fout{to{opacity:0}}
+@keyframes rise{from{opacity:0;transform:translate3d(0,var(--s-2),0)}to{opacity:1;transform:none}}
+@keyframes slide-in{from{opacity:0}to{opacity:1}}
+@keyframes slide-out{to{opacity:0}}
+@keyframes pop-in{from{opacity:0;transform:scale(var(--m-pop))}to{opacity:1;transform:none}}
+@keyframes settle{from{transform:scale(var(--m-pop))}to{transform:none}}
+@keyframes roll-in{from{opacity:0;transform:translate3d(0,calc(var(--dy) * var(--s-2)),0)}to{opacity:1;transform:none}}
+@keyframes roll-out{to{opacity:0;transform:translate3d(0,calc(var(--dy) * var(--s-2) * -1),0)}}
+@keyframes m-spin{to{transform:rotate(360deg)}}
+@keyframes m-pulse{from{opacity:.35}to{opacity:1}}
+
+/* ---------- 1. step changes: forward comes in from the right, back from the left; the old step leaves as a ghost ---------- */
+.stage{position:relative}
+.go-f{--dx:1}
+.go-b{--dx:-1}
+.in-s{animation:slide-in var(--m-calm) var(--e-out) calc(var(--m-fast) / 2) backwards}
+.in-u{animation:rise var(--m-calm) var(--e-out) calc(var(--m-fast) / 2) backwards}
+.ghost{position:absolute;margin:0;pointer-events:none}
+.ghost.out-s{animation:slide-out var(--m-fast) var(--e-move) both}
+.ghost.out-u{animation:fout var(--m-fast) var(--e-in) both}
+.in-f{animation:fin var(--m-calm) var(--e-out) calc(var(--m-fast) / 2) backwards}
+.ghost.out-f{animation:fout var(--m-fast) var(--e-in) both}
+.mb[data-mode=wide] .ghost.gs{display:flex;flex-direction:column;min-height:0}
+/* the card arrives once on the first paint: a short rise instead of a bare fade */
+.fade-once{animation:rise var(--m-calm) var(--e-out) backwards}
+.val-in{animation:rise var(--m-base) var(--e-out) backwards}
+
+/* ---------- 3. micro-interactions ---------- */
+.m-btn{transition:background-color var(--m-hov-time) var(--e-hover),color var(--m-fast) var(--e-out),opacity var(--m-base) var(--e-out),transform var(--m-fast) var(--e-out)}
+.m-ibtn,.lang{transition:background-color var(--m-hov-time) var(--e-hover),transform var(--m-fast) var(--e-out)}
+.stp button{transition:background-color var(--m-hov-time) var(--e-hover),color var(--m-base) var(--e-out),transform var(--m-fast) var(--e-out)}
+.cal button{transition:background-color var(--m-hov-time) var(--e-hover),color var(--m-base) var(--e-out),transform var(--m-fast) var(--e-out)}
+.times button{position:relative;transition:background-color var(--m-hov-time) var(--e-hover),color var(--m-base) var(--e-out),transform var(--m-fast) var(--e-out)}
+.m-btn:active:not(:disabled):not(.is-loading),.m-ibtn:active:not(:disabled),.stp button:active:not(:disabled),.cal button:active:not(:disabled),.times button:active,.lang:active{transform:scale(var(--m-press))}
+/* a chosen time: the ring fades in on its own layer (opacity) instead of a box-shadow snapping on */
+.times button::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:var(--d-ring-on);opacity:0;pointer-events:none;transition:opacity var(--m-base) var(--e-out)}
+.times button.on,.times button.on:hover{box-shadow:none}
+.times button.on::after{opacity:1}
+/* the day or time just chosen settles into place (JS adds .settle once) */
+.cal button.settle,.times button.settle{animation:settle var(--m-base) var(--e-out) backwards}
+/* the guest number rolls: the new one rises in, the old one leaves the other way */
+.stp b{display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.stp .gn-n{display:inline-grid;justify-items:end;overflow:clip}
+.stp .rn{grid-area:1/1;white-space:nowrap}
+.rn-in{animation:roll-in var(--m-base) var(--e-out) backwards}
+.rn-out{animation:roll-out var(--m-fast) var(--e-in) both}
+.dy-u{--dy:1}
+.dy-d{--dy:-1}
+
+/* ---------- 2. the summary values rise in as they are chosen (JS restarts .val-in on the changed value only) ---------- */
+
+/* ---------- 4. the Book moment: label -> spinner -> tick, then the confirmation ---------- */
+.m-btn.is-loading::after{animation:m-spin var(--m-spin) linear infinite,fin var(--m-fast) var(--e-out) both}
+.m-btn.is-done{position:relative}
+.m-btn.is-done::after{animation:m-spin var(--m-spin) linear infinite,fout var(--m-fast) var(--e-in) both}
+.bt-ic{position:absolute;display:grid;place-items:center;color:var(--c-on-main);animation:fin var(--m-fast) var(--e-out) both}
+.bt-ic svg.m-i{width:var(--i-l);height:var(--i-l);stroke-width:2.2}
+.bt-ic path{stroke-dasharray:24;stroke-dashoffset:24;animation:draw var(--m-base) var(--e-out) both}
+/* the confirmation: ring pops in, the tick draws just after, the lines rise one after another (only when it ARRIVES, never on a language switch) */
+.tick path{animation:none;stroke-dashoffset:0}
+.arrive .tick path{stroke-dashoffset:24;animation:draw var(--m-draw) var(--e-out) calc(var(--m-fast) * 1.5) both}
+.arrive .done-c > *{animation:rise var(--m-calm) var(--e-out) calc(var(--m-fast) / 2 + var(--n, 0) * var(--m-stagger)) backwards}
+.arrive .done-c > .tick{animation:pop-in var(--m-calm) var(--e-out) calc(var(--m-fast) / 2) backwards}
+.arrive .done-c > :nth-child(2){--n:1}
+.arrive .done-c > :nth-child(3){--n:2}
+.arrive .done-c > :nth-child(4){--n:3}
+.arrive .done-c > :nth-child(5){--n:4}
+
+/* ---------- 5. notes slide in gently; wide notes are an overlay, phone notes grow the card (JS glides the height) ---------- */
+.note-in{animation:rise var(--m-base) var(--e-out) backwards}
+
+/* ---------- reduced motion: no travel, no scale, no stagger; the spinner becomes a slow pulse ---------- */
+@media (prefers-reduced-motion:reduce){
+  .in-s,.in-u,.fade-once,.val-in,.note-in,.arrive .done-c > *,.arrive .done-c > .tick,.cal button.settle,.times button.settle,.rn-in{animation-name:fin}
+  .ghost.out-s,.ghost.out-f,.rn-out{animation-name:fout}
+  .m-btn.is-loading::after{animation:m-pulse var(--m-spin) var(--e-move) infinite alternate}
+  .m-btn.is-done::after{animation:fout var(--m-fast) var(--e-in) both}
+}
+
+/* Events (2026-12-11, design-directions/own-events/design-spec.md): the logo, the note, the choice step, the ended page. Tokens only. */
+.pg-top{display:flex;flex-direction:column;align-items:center;gap:var(--room-section);width:100%;max-width:calc(var(--w-rail) + var(--w-pop-m))}
+.pg-logo{display:block;max-height:var(--s-12);max-width:calc(4 * var(--s-12));object-fit:contain;animation:fin var(--m-base) var(--e-out) backwards}
+.pg-note{width:100%;box-sizing:border-box;background:var(--c-card);border-radius:var(--r-l);padding:var(--s-4) var(--s-5);font:var(--t-body);color:var(--c-ink-2);display:flex;flex-direction:column;gap:var(--s-3);animation:fin var(--m-base) var(--e-out) backwards;text-wrap:pretty}
+.pg-note p{margin:0}.pg-note p.ev{padding-top:var(--s-3);box-shadow:0 -1px 0 var(--c-line)}.pg-note p.ev:first-child{padding-top:0;box-shadow:none}.pg-note b{color:var(--c-ink);font-weight:600}
+.mb[data-mode=phone] .pg-top,.mb[data-mode=mid] .pg-top{padding:var(--s-4);box-sizing:border-box;max-width:none}
+.mb[data-mode=phone] .pg-note,.mb[data-mode=mid] .pg-note{box-shadow:inset 0 0 0 1px var(--c-line)}
+.evplace{font:var(--t-small);color:var(--c-mute);margin-top:var(--s-1)}
+.cho{display:flex;flex-direction:column;gap:var(--s-3)}
+.cho-r{all:unset;box-sizing:border-box;display:grid;grid-template-columns:calc(2 * var(--s-12)) 1fr var(--s-6);align-items:center;gap:var(--s-4);padding:var(--s-2) var(--s-4) var(--s-2) var(--s-2);border-radius:var(--r-l);background:var(--c-card);box-shadow:inset 0 0 0 1px var(--c-line);cursor:pointer;transition:background var(--m-hov-time) var(--e-hover),box-shadow var(--m-hov-time) var(--e-hover);corner-shape:var(--corner-shape)}
+.cho-r:hover{background:var(--c-hover)}
+.cho-r[disabled]{cursor:default;pointer-events:none}.cho-r[disabled] .cho-t b{color:var(--c-mute)}.cho-r[disabled] .cho-th{opacity:.6}
+.cho-r:focus-visible{box-shadow:var(--focus)}
+.cho-r[aria-checked=true]{background:var(--c-a100);box-shadow:inset 0 0 0 2px var(--c-main)}
+.cho-th{width:calc(2 * var(--s-12));height:calc(var(--s-12) + var(--s-2));object-fit:cover;border-radius:var(--r-s);background:var(--c-inset);display:block}
+.cho-t{display:flex;flex-direction:column;gap:var(--s-1);min-width:0}.cho-t b{font:var(--t-strong);color:var(--c-ink)}.cho-t small{font:var(--t-body);color:var(--c-mute)}
+.cho-dot{width:var(--s-6);height:var(--s-6);border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--c-line-2);display:block}
+.cho-r[aria-checked=true] .cho-dot{background:radial-gradient(circle,var(--c-card) 0 var(--s-1),var(--c-main) var(--s-1) 100%);box-shadow:none}
+.end-c{display:flex;flex-direction:column;align-items:center;text-align:center;gap:var(--s-4);max-width:calc(6 * var(--s-12));margin:auto}
+.end-ic{width:calc(var(--s-12) + var(--s-8));height:calc(var(--s-12) + var(--s-8));border-radius:var(--r-xl);background:var(--c-inset);display:grid;place-items:center;color:var(--c-ink-2)}.end-ic svg{width:var(--s-6);height:var(--s-6)}
+.end-q{font:var(--t-title-m);letter-spacing:var(--tr-title);color:var(--c-ink);text-wrap:balance}.end-sub{font:var(--t-body);color:var(--c-mute);text-wrap:balance}
+.mb[data-mode=wide] .bk.ended .wstage{display:flex}
+.end-c .m-btn{text-decoration:none;display:inline-flex;align-items:center;height:var(--h-ctl-l)}

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Personvern · Reservasjoner med Mise</title>
+<link rel="preload" href="/mise-book-test/fonts/Inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/mise-book-test/book.css">
+<!-- The guest privacy page for book.miseteams.no (book.miseteams.no/personvern). The short guest version of
+     docs/legal/privacy-policy.md and data-processing-agreement.md; keep them, and what site-booking and the book_* tables do, in step.
+     NB first, EN second; ?lang=en or the booking page's saved language picks one. -->
+<style>
+  body{margin:0;background:var(--c-page);color:var(--c-ink-2);font:400 15px/1.6 'Mise Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  .pv{max-width:640px;margin:0 auto;padding:var(--s-8,48px) var(--s-5,20px) var(--s-7,40px)}
+  .pv-card{background:var(--c-card);border-radius:var(--r-xl,14px);box-shadow:var(--d-card-rest);padding:var(--s-7,32px) var(--s-6,28px)}
+  .pv-top{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s-4,16px);margin-bottom:var(--s-2,8px)}
+  .pv-kick{font:600 12px/1.4 'Mise Inter',sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--c-mute)}
+  .pv-lang{font:500 13px/1.4 'Mise Inter',sans-serif;color:var(--c-accent-ink);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-decoration-color:var(--c-a200);text-underline-offset:3px}
+  h1{font:500 30px/1.2 'Mise Fraunces',Georgia,serif;color:var(--c-ink);margin:0 0 var(--s-3,12px)}
+  h2{font:600 16px/1.4 'Mise Inter',sans-serif;color:var(--c-ink);margin:var(--s-6,28px) 0 var(--s-2,8px)}
+  p,li{margin:0 0 var(--s-2,8px)}
+  ul{padding-left:20px;margin:0 0 var(--s-2,8px)}
+  b{color:var(--c-ink);font-weight:600}
+  a{color:var(--c-accent-ink);text-decoration:underline;text-decoration-color:var(--c-a200);text-underline-offset:3px}
+  .pv-lead{color:var(--c-ink-2);font-size:16px}
+  .pv-date{font:var(--t-small,400 13px/1.5 'Mise Inter',sans-serif);color:var(--c-mute);margin-top:var(--s-6,28px)}
+  .foot-line{margin-top:var(--s-5,20px)}
+  [data-l]{display:none} html[lang="nb"] [data-l="nb"],html[lang="en"] [data-l="en"]{display:block}
+</style>
+</head>
+<body>
+<main class="pv">
+<div class="pv-card">
+
+<div data-l="nb">
+  <div class="pv-top"><span class="pv-kick">Personvern</span><button class="pv-lang" type="button" data-to="en">English</button></div>
+  <h1>Når du reserverer bord</h1>
+  <p class="pv-lead">Slik behandles opplysningene dine når du reserverer bord via Mise. Vi selger aldri opplysninger og viser ingen reklame.</p>
+
+  <h2>Hvem er ansvarlig</h2>
+  <p><b>Stedet du reserverer hos</b> er behandlingsansvarlig for reservasjonen din. Mise er systemet stedet bruker, og behandler opplysningene bare på stedets vegne, etter en databehandleravtale.</p>
+
+  <h2>Hva vi lagrer</h2>
+  <ul>
+    <li><b>Reservasjonen:</b> dato, tid, antall gjester og hvilket bord du får.</li>
+    <li><b>Deg:</b> fornavn, etternavn, telefonnummer og e‑postadresse.</li>
+    <li><b>Meldingen din,</b> hvis du skriver en, for eksempel om allergier eller en anledning. Skriv bare det stedet trenger å vite.</li>
+    <li><b>Når</b> du reserverte, endret eller avbestilte.</li>
+  </ul>
+  <p>For å stoppe misbruk lagrer vi en ugjenkjennelig kode laget av IP-adressen din. Den slettes etter ett døgn. Vi bruker ingen sporings- eller reklamekapsler. Siden husker bare språket du valgte, i nettleseren din.</p>
+
+  <h2>Hva opplysningene brukes til</h2>
+  <ul>
+    <li>Å holde av bordet ditt og vise reservasjonen til de som jobber på stedet.</li>
+    <li>Å sende deg bekreftelse, påminnelse og beskjed om endringer på e‑post, med en lenke der du kan avbestille.</li>
+    <li>Å la stedet kontakte deg om reservasjonen.</li>
+  </ul>
+  <p>Grunnlaget er avtalen om å holde av et bord for deg (personvernforordningen artikkel 6 nr. 1 bokstav b). Vi sender deg aldri reklame.</p>
+
+  <h2>Hvor og hvem</h2>
+  <p>Opplysningene lagres i Mises database hos Supabase, på servere i EU (Irland). Bare de som jobber på stedet du reserverte hos, ser reservasjonen din. Andre steder som bruker Mise, ser den ikke.</p>
+  <p>E-postene til deg sendes gjennom Postmark, som får navnet ditt, e‑postadressen og innholdet i e‑posten. Postmark ligger i USA og er bundet av EUs standard personvernavtaler.</p>
+
+  <h2>Hvor lenge</h2>
+  <p>Stedet bestemmer hvor lenge reservasjoner lagres, og kan slette dem når som helst. Slutter stedet å bruke Mise, slettes alt innen 30 dager.</p>
+
+  <h2>Rettighetene dine</h2>
+  <p>Du kan be om innsyn i, retting av eller sletting av opplysningene dine. Ta kontakt med stedet du reserverte hos. Vi hjelper dem å svare innen 30 dager. Du kan også skrive til Mise på <a href="mailto:jannislamprianos@gmail.com">jannislamprianos@gmail.com</a>. Mener du at opplysningene dine behandles feil, kan du klage til <a href="https://www.datatilsynet.no" rel="noopener">Datatilsynet</a>.</p>
+
+  <p class="pv-date">Sist endret 11. desember 2026.</p>
+</div>
+
+<div data-l="en">
+  <div class="pv-top"><span class="pv-kick">Privacy</span><button class="pv-lang" type="button" data-to="nb">Norsk</button></div>
+  <h1>When you book a table</h1>
+  <p class="pv-lead">This is how your details are handled when you book a table through Mise. We never sell data and show no ads.</p>
+
+  <h2>Who is responsible</h2>
+  <p><b>The place you book with</b> is the controller for your booking. Mise is the system the place uses, and handles your details only on the place's behalf, under a data processing agreement.</p>
+
+  <h2>What we store</h2>
+  <ul>
+    <li><b>The booking:</b> date, time, number of guests and which table you get.</li>
+    <li><b>You:</b> first name, last name, phone number and email address.</li>
+    <li><b>Your message,</b> if you write one, for example about allergies or an occasion. Only write what the place needs to know.</li>
+    <li><b>When</b> you booked, changed or cancelled.</li>
+  </ul>
+  <p>To stop misuse we keep a code made from your IP address that can't be turned back into it. It is deleted after one day. We use no tracking or advertising cookies. The page only remembers the language you chose, in your browser.</p>
+
+  <h2>What your details are used for</h2>
+  <ul>
+    <li>Keeping your table and showing the booking to the people who work at the place.</li>
+    <li>Sending you a confirmation, a reminder and news of any change by email, with a link where you can cancel.</li>
+    <li>Letting the place contact you about the booking.</li>
+  </ul>
+  <p>The legal basis is the agreement to keep a table for you (GDPR Article 6(1)(b)). We never send you marketing.</p>
+
+  <h2>Where, and who sees it</h2>
+  <p>Your details are stored in Mise's database at Supabase, on servers in the EU (Ireland). Only the people who work at the place you booked with see your booking. Other places that use Mise do not.</p>
+  <p>Emails to you are sent through Postmark, which receives your name, email address and the email's content. Postmark is in the USA and bound by the EU's standard contractual clauses.</p>
+
+  <h2>How long</h2>
+  <p>The place decides how long bookings are kept, and can delete them at any time. If the place stops using Mise, everything is deleted within 30 days.</p>
+
+  <h2>Your rights</h2>
+  <p>You can ask to see, correct or delete your details. Contact the place you booked with; we help them answer within 30 days. You can also write to Mise at <a href="mailto:jannislamprianos@gmail.com">jannislamprianos@gmail.com</a>. If you think your details are handled wrongly, you can complain to the Norwegian Data Protection Authority, <a href="https://www.datatilsynet.no/en/" rel="noopener">Datatilsynet</a>.</p>
+
+  <p class="pv-date">Last changed 11 December 2026.</p>
+</div>
+
+</div>
+<footer class="foot-line" data-l="nb">Reservasjoner med Mise</footer>
+<footer class="foot-line" data-l="en">Bookings by Mise</footer>
+</main>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search).get('lang'), l = q;
+  if (l !== 'en' && l !== 'nb') { try { l = localStorage.getItem('mise-book-lang'); } catch (e) { l = null; } }
+  if (l !== 'en') l = 'nb';
+  function set(x) { document.documentElement.lang = x; document.title = x === 'en' ? 'Privacy · Bookings by Mise' : 'Personvern · Reservasjoner med Mise'; }
+  set(l);
+  document.addEventListener('click', function (e) { var b = e.target.closest('[data-to]'); if (b) { set(b.dataset.to); try { localStorage.setItem('mise-book-lang', b.dataset.to); } catch (x) {} } });
+})();
+</script>
+</body>
+</html>
