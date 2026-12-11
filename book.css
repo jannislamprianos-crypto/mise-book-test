@@ -244,7 +244,8 @@ a{color:inherit}
 .cal button.today::after{content:'';position:absolute;bottom:5px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--c-accent)}
 .cal button.on,.cal button.on:hover{background:var(--c-chosen);color:var(--c-chosen-ink);font-weight:600}
 .wait{opacity:.4;transition:opacity var(--m-base) var(--e-out)}
-#calcol,#timecol{transition:opacity var(--m-base) var(--e-out)}
+.calcol,.timecol{transition:opacity var(--m-base) var(--e-out)}
+.calcol.wait,.timecol.wait{transition-delay:var(--m-calm)} /* (2026-12-11 owner: "trembling") dims only when an answer is slow; a quick answer swaps quietly */
 .noday{margin-top:var(--room-tight);font:var(--t-small);color:var(--c-mute)}
 .noday button{color:var(--c-accent-ink);font-weight:600;text-decoration:underline;text-decoration-color:var(--c-a200);text-underline-offset:3px;border-radius:var(--r-xs)}
 
@@ -334,9 +335,9 @@ textarea.m-input{resize:none;display:block;padding:var(--room-field-y) var(--roo
 .acts{display:flex;align-items:center;gap:var(--room-tight)}
 .acts .grow{flex:1}
 .mb[data-mode=wide] .d1{height:100%}
-.mb[data-mode=wide] .d1 #calcol{flex:1;display:flex;flex-direction:column;min-height:0}
+.mb[data-mode=wide] .d1 .calcol{flex:1;display:flex;flex-direction:column;min-height:0}
 .mb[data-mode=wide] .d1 .cal{flex:1;grid-template-rows:20px;grid-auto-rows:1fr;align-items:center}
-.mb[data-mode=wide] #timecol,.mb[data-mode=wide] .msg{height:100%}
+.mb[data-mode=wide] .timecol,.mb[data-mode=wide] .msg{height:100%}
 .done-c{display:flex;flex-direction:column;align-items:flex-start}
 .done-c .q{margin-top:var(--room-between)}
 .done-c > .ref-box{margin-top:var(--room-section);align-self:stretch}

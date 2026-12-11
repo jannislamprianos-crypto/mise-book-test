@@ -343,10 +343,10 @@ function timesHTML() {
   return isMsg() ? msgHTML() : '<div class="times"></div>';
 }
 function whenBody() {
-  return `<div class="d1">${guestsField()}<div id="calcol" class="${S.waitMonth ? 'wait' : ''}">${calHTML()}</div></div>`;
+  return `<div class="d1">${guestsField()}<div id="calcol" class="calcol${S.waitMonth ? ' wait' : ''}">${calHTML()}</div></div>`;
 }
 function timeBody() {
-  return `<div id="timecol" class="${S.waitDay ? 'wait' : ''}">${timesHTML()}</div>`;
+  return `<div id="timecol" class="timecol${S.waitDay ? ' wait' : ''}">${timesHTML()}</div>`;
 }
 const err = k => S.errs[k] ? `<span class="m-help m-help--bad herr">${S.errs[k]}</span>` : '';
 function detailsBody() {
@@ -513,14 +513,15 @@ function swapStage(stage, html, done) {
   const a = orderI[shown], b = orderI[S.step];
   const dir = fadeSame ? 1 : a != null && b != null && shown !== 'done' ? Math.sign(b - a) : 0;
   const side = dir > 0 ? 'go-f' : 'go-b';
-  glide(() => {
+  const swap = () => {
     const ref = oc.nextSibling;
     retire(oc, (dir ? 'out-f' : 'out-u') + ' gs'); // (2026-12-11 owner: a step change is a plain cross-fade, no sideways slide)
     stage.insertBefore(nc, oc.isConnected ? oc : ref);
     if (done) nc.classList.add('arrive');
     else if (!reduced) nc.classList.add(dir ? 'in-f' : 'in-u');
     paintSum(); paintActs(true); paintNote();
-  });
+  };
+  if (dir) swap(); else glide(swap); // (2026-12-11 owner: "trembling" — a step change is one cross-fade; the height does not glide under it)
 }
 function paintSum() {
   const vals = summaryVals();
@@ -601,12 +602,14 @@ function setStep(step, push, anim = true) {
   toTop();
 }
 
-async function loadMonth(month) {
-  const key = `${S.guests}|${month}`;
+const monthFly = new Map(); /* months on their way from the server, so a prefetch and a click share one call */
+async function loadMonth(month, guests = S.guests) {
+  const card = S.card, key = `${guests}|${month}`, fk = `${card}|${key}`;
   if (S.monthCache.has(key)) return S.monthCache.get(key);
-  const r = await api('month', { guests: S.guests, card: S.card, month });
+  if (!monthFly.has(fk)) monthFly.set(fk, api('month', { guests, card, month }).finally(() => monthFly.delete(fk)));
+  const r = await monthFly.get(fk);
   const days = Array.isArray(r.days) ? r.days : null;
-  if (days) S.monthCache.set(key, days);
+  if (days && card === S.card) S.monthCache.set(key, days);
   return days;
 }
 async function loadDay(date) {
@@ -639,6 +642,15 @@ async function settleWhen(opts = {}) {
   if (!S.date && S.days.length) { const inM = S.days.filter(d => d.startsWith(S.month)); S.date = (inM[0] || S.days[0]); S.time = ''; }
   await settleDay(); if (sm !== S.seqM) return;
   paintWhen(); paintChrome(); paintNote();
+  prefetchNear();
+}
+/* (2026-12-11 owner: "trembling") fetch the month for one guest more and one less in the background, so + and − answer at once */
+function prefetchNear() {
+  const c = S.cards.find(x => x.id === S.card) || {}, mo = S.month, card = S.card; // (card kept: a later card switch drops the answer)
+  [S.guests + 1, S.guests - 1].forEach(g => {
+    if (g < (c.min || 1) || g > (c.max || 99) || S.monthCache.has(`${g}|${mo}`) || card !== S.card) return;
+    loadMonth(mo, g).catch(() => {});
+  });
 }
 async function settleDay() {
   const sd = ++S.seqD;
